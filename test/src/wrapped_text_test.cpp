@@ -21,6 +21,250 @@ void check(
     assert_similar_canvas_block(expected, canvas);
 }
 
+TEST(table, fitting_rows_accept_focus_but_an_empty_table_does_not)
+{
+    munin::table t{"A", "B"};
+    t.set_size({5, 3});
+    ASSERT_FALSE(t.scrollable());
+    t.set_focus();
+    EXPECT_FALSE(t.has_focus());
+
+    t.set_rows({
+        {"a", "1"}
+    });
+    ASSERT_FALSE(t.scrollable());
+    t.set_focus();
+    ASSERT_TRUE(t.has_focus());
+    t.lose_focus();
+
+    t.set_rows({
+        {"a", "1"},
+        {"b", "2"}
+    });
+    ASSERT_FALSE(t.scrollable());
+    t.set_focus();
+    EXPECT_TRUE(t.has_focus());
+}
+
+TEST(wrapped_text, focus_requires_overflow_when_entering_the_reader)
+{
+    munin::wrapped_text text;
+    text.set_size({4, 1});
+    text.set_content({"abcd"});
+    text.set_focus();
+    EXPECT_FALSE(text.has_focus());
+    text.set_content({"abcde"});
+    text.set_focus();
+    EXPECT_TRUE(text.has_focus());
+}
+
+TEST(
+    table,
+    wraps_an_overlong_word_after_a_short_word_without_reusing_the_previous_break)
+{
+    munin::table t{"A", "B"};
+    t.set_size({6, 4});
+    t.set_rows({
+        {"a bcdef", "X"}
+    });
+    check(t, {"A    B"_ts, "a    X"_ts, "bcde  "_ts, "f     "_ts});
+}
+
+TEST(wrapped_text, only_movement_redraws_at_either_limit)
+{
+    munin::wrapped_text text;
+    text.set_size({2, 1});
+    text.set_content({"abcd"});
+    text.set_focus();
+    munin::event_context context;
+    int redraws = 0;
+    text.on_redraw.connect([&](auto const &) { ++redraws; });
+    auto press = [&](auto key) {
+        text.event(terminalpp::virtual_key{key}, context);
+    };
+    using terminalpp::vk;
+    press(vk::home);
+    press(vk::pgup);
+    press(vk::cursor_up);
+    EXPECT_EQ(redraws, 0);
+    press(vk::cursor_down);
+    check(text, {"cd"_ts});
+    EXPECT_EQ(redraws, 1);
+    press(vk::end);
+    press(vk::pgdn);
+    press(vk::cursor_down);
+    EXPECT_EQ(redraws, 1);
+    press(vk::cursor_up);
+    check(text, {"ab"_ts});
+    EXPECT_EQ(redraws, 2);
+}
+
+TEST(table, page_keys_move_by_body_height_and_clamp_a_partial_page)
+{
+    munin::table t{"A", "B"};
+    t.set_size({3, 3});
+    t.set_rows({
+        {"a", "1"},
+        {"b", "2"},
+        {"c", "3"},
+        {"d", "4"},
+        {"e", "5"}
+    });
+    t.set_focus();
+    munin::event_context context;
+    auto press = [&](auto key) {
+        t.event(terminalpp::virtual_key{key}, context);
+    };
+    using terminalpp::vk;
+    press(vk::pgdn);
+    check(t, {"A B"_ts, "c 3"_ts, "d 4"_ts});
+    press(vk::pgdn);
+    check(t, {"A B"_ts, "d 4"_ts, "e 5"_ts});
+    press(vk::pgup);
+    check(t, {"A B"_ts, "b 2"_ts, "c 3"_ts});
+    press(vk::pgup);
+    check(t, {"A B"_ts, "a 1"_ts, "b 2"_ts});
+}
+
+TEST(table, changing_rows_reports_only_transitions_across_the_fit_boundary)
+{
+    munin::table t{"A", "B"};
+    t.set_size({3, 2});
+    std::vector<bool> changes;
+    t.on_scrollable_changed.connect(
+        [&](bool overflow) { changes.push_back(overflow); });
+    t.set_rows({
+        {"a", "1"}
+    });
+    EXPECT_TRUE(changes.empty());
+    t.set_rows({
+        {"ab", "1"}
+    });
+    EXPECT_EQ(changes, std::vector<bool>{true});
+    t.set_rows({
+        {"a", "1"},
+        {"b", "2"}
+    });
+    EXPECT_EQ(changes, std::vector<bool>{true});
+    t.set_rows({});
+    EXPECT_EQ(changes, (std::vector<bool>{true, false}));
+    check(t, {"A B"_ts, "   "_ts});
+}
+
+TEST(table, resizing_reports_overflow_only_while_body_lines_are_available)
+{
+    munin::table t{"A", "B"};
+    t.set_rows({
+        {"a", "1"},
+        {"b", "2"}
+    });
+    std::vector<bool> changes;
+    t.on_scrollable_changed.connect(
+        [&](bool overflow) { changes.push_back(overflow); });
+    t.set_size({3, 0});
+    t.set_size({0, 2});
+    t.set_size({3, 1});
+    check(t, {"A B"_ts});
+    EXPECT_TRUE(changes.empty());
+    t.set_size({3, 2});
+    t.set_size({4, 2});
+    EXPECT_EQ(changes, std::vector<bool>{true});
+    t.set_size({4, 3});
+    t.set_size({4, 4});
+    EXPECT_EQ(changes, (std::vector<bool>{true, false}));
+}
+
+TEST(table, unchanged_rows_and_size_keep_the_viewport_without_redrawing)
+{
+    munin::table t{"A", "B"};
+    t.set_size({3, 2});
+    t.set_rows({
+        {"a", "1"},
+        {"b", "2"}
+    });
+    t.set_focus();
+    munin::event_context context;
+    t.event(terminalpp::virtual_key{terminalpp::vk::end}, context);
+    int redraws = 0;
+    t.on_redraw.connect([&](auto const &) { ++redraws; });
+    t.set_rows({
+        {"a", "1"},
+        {"b", "2"}
+    });
+    t.set_size({3, 2});
+    EXPECT_EQ(redraws, 0);
+    check(t, {"A B"_ts, "b 2"_ts});
+    t.set_rows({
+        {"c", "3"},
+        {"d", "4"}
+    });
+    EXPECT_EQ(redraws, 1);
+    check(t, {"A B"_ts, "c 3"_ts});
+}
+
+TEST(wrapped_text, empty_paragraphs_and_separators_each_take_one_line)
+{
+    munin::wrapped_text text;
+    text.set_size({2, 5});
+    text.set_content({"ab", "", "cd"});
+    check(text, {"ab"_ts, "  "_ts, "  "_ts, "  "_ts, "cd"_ts});
+    EXPECT_FALSE(text.scrollable());
+    text.set_size({2, 4});
+    EXPECT_TRUE(text.scrollable());
+    text.set_content({});
+    EXPECT_FALSE(text.scrollable());
+    check(text, {"  "_ts, "  "_ts, "  "_ts, "  "_ts});
+}
+
+TEST(table, partial_draw_only_changes_the_requested_cells)
+{
+    munin::table t{"A", "B"};
+    t.set_size({3, 2});
+    t.set_rows({
+        {"a", "1"}
+    });
+    terminalpp::canvas canvas(t.get_size());
+    munin::render_surface surface{canvas};
+    t.draw(
+        surface,
+        {
+            {0, 0},
+            {0, 2}
+    });
+    t.draw(
+        surface,
+        {
+            {0, 0},
+            {3, 0}
+    });
+    assert_similar_canvas_block({"   "_ts, "   "_ts}, canvas);
+    t.draw(
+        surface,
+        {
+            {2, 1},
+            {1, 1}
+    });
+    assert_similar_canvas_block({"   "_ts, "  1"_ts}, canvas);
+}
+
+TEST(table, resizing_keeps_the_middle_record_when_earlier_rows_change_height)
+{
+    munin::table t{"A", "B"};
+    t.set_size({6, 2});
+    t.set_rows({
+        {"abcd", "1"},
+        {"xy",   "2"},
+        {"z",    "3"}
+    });
+    t.set_focus();
+    munin::event_context context;
+    t.event(terminalpp::virtual_key{terminalpp::vk::cursor_down}, context);
+    check(t, {"A    B"_ts, "xy   2"_ts});
+    t.set_size({4, 2});
+    check(t, {"A  B"_ts, "xy 2"_ts});
+    t.set_size({6, 2});
+    check(t, {"A    B"_ts, "xy   2"_ts});
+}
 TEST(table, reserves_last_column_wraps_both_cells_and_keeps_header)
 {
     munin::table t{"Name", "Out"};
