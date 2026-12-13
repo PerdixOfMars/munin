@@ -77,6 +77,34 @@ TEST(table, scrolls_inside_a_tall_row_and_clamps_on_resize)
     t.set_size({1, 1});
     check(t, {"A"_ts});
 }
+TEST(table, reflow_keeps_the_source_passage_in_either_column)
+{
+    munin::table t{"A", "B"};
+    t.set_size({5, 2});
+    t.set_rows({
+        {"abcdefghijkl", "1234"},
+        {"zz",           "99"  }
+    });
+    t.set_focus();
+    munin::event_context context;
+    auto down = [&] {
+        t.event(terminalpp::virtual_key{terminalpp::vk::cursor_down}, context);
+    };
+    down();
+    down();
+    check(t, {"A  B "_ts, "ef   "_ts});
+    t.set_size({7, 2});
+    check(t, {"A   B  "_ts, "def 4  "_ts});
+    t.set_rows({
+        {"xy", "abcdefghijkl"},
+        {"zz", "99"          }
+    });
+    down();
+    down();
+    check(t, {"A   B  "_ts, "    ghi"_ts});
+    t.set_size({5, 2});
+    check(t, {"A  B "_ts, "   gh"_ts});
+}
 TEST(wrapped_text, forward_traversal_leaves_after_resize_and_skips_fitting_text)
 {
     auto text = std::make_shared<munin::wrapped_text>();

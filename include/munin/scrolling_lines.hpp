@@ -3,6 +3,7 @@
 
 #include <terminalpp/string.hpp>
 
+#include <string>
 #include <utility>
 #include <vector>
 namespace munin {
@@ -13,10 +14,23 @@ public:
     boost::signals2::signal<void(bool)> on_scrollable_changed;
 
 protected:
-    // Reflow anchors are ordered by item and then position within that item.
+    struct source_position
+    {
+        std::size_t item = 0;
+        std::size_t first = 0;
+        std::size_t second = std::string::npos;
+
+        // Prefer the first cell unless only the second continues on this line.
+        bool at_or_before(source_position const &anchor) const
+        {
+            if (item != anchor.item) return item < anchor.item;
+            return anchor.first != std::string::npos ? first <= anchor.first
+                                                     : second <= anchor.second;
+        }
+    };
     struct line
     {
-        std::pair<std::size_t, std::size_t> offset;
+        source_position offset;
         terminalpp::string cells;
     };
     virtual void layout_lines(std::size_t width) = 0;
@@ -29,7 +43,7 @@ protected:
     void reset_content();
 
 private:
-    void reflow(std::pair<std::size_t, std::size_t> anchor);
+    void reflow(source_position anchor);
     std::size_t body_height() const;
     std::size_t last_top() const;
     bool do_can_receive_focus() const override;

@@ -73,9 +73,14 @@ void table::layout_lines(std::size_t width)
     for (std::size_t i = 0; i < rows_.size(); ++i)
     {
         auto cells = [](auto const &text, auto size) {
-            std::vector<std::string> result;
-            wrap(text, size, [&](auto, auto part) {
-                result.push_back(std::move(part));
+            struct fragment
+            {
+                std::size_t offset = std::string::npos;
+                std::string text;
+            };
+            std::vector<fragment> result;
+            wrap(text, size, [&](auto offset, auto part) {
+                result.push_back({offset, std::move(part)});
             });
             return result;
         };
@@ -86,8 +91,8 @@ void table::layout_lines(std::size_t width)
         b.resize(height);
         for (std::size_t y = 0; y < height; ++y)
             lines_.push_back({
-                {i, y},
-                combine(a[y], b[y])
+                {i, a[y].offset, b[y].offset},
+                combine(a[y].text, b[y].text)
             });
     }
 }
@@ -101,21 +106,22 @@ void scrolling_lines::do_set_size(terminalpp::extent const &size)
 {
     if (size == get_size()) return;
     auto const was = scrollable();
-    auto const anchor = lines_.empty() ? std::pair<std::size_t, std::size_t>{}
-                                       : lines_[top_].offset;
+    auto const anchor =
+        lines_.empty() ? source_position{} : lines_[top_].offset;
     basic_component::do_set_size(size);
     reflow(anchor);
     if (was != scrollable()) on_scrollable_changed(scrollable());
 }
 
-void scrolling_lines::reflow(std::pair<std::size_t, std::size_t> anchor)
+void scrolling_lines::reflow(source_position anchor)
 {
     lines_.clear();
     top_ = 0;
     if (get_size().width_ <= 0 || get_size().height_ <= 0) return;
     auto const width = static_cast<std::size_t>(get_size().width_);
     layout_lines(width);
-    while (top_ < last_top() && lines_[top_ + 1].offset <= anchor) ++top_;
+    while (top_ < last_top() && lines_[top_ + 1].offset.at_or_before(anchor))
+        ++top_;
     on_redraw({
         {{}, get_size()}
     });
