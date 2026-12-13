@@ -99,28 +99,27 @@ void table::layout_lines(std::size_t width)
 void scrolling_lines::reset_content()
 {
     auto was = scrollable();
-    reflow({});
+    anchor_ = {};
+    reflow();
     if (was != scrollable()) on_scrollable_changed(scrollable());
 }
 void scrolling_lines::do_set_size(terminalpp::extent const &size)
 {
     if (size == get_size()) return;
     auto const was = scrollable();
-    auto const anchor =
-        lines_.empty() ? source_position{} : lines_[top_].offset;
     basic_component::do_set_size(size);
-    reflow(anchor);
+    reflow();
     if (was != scrollable()) on_scrollable_changed(scrollable());
 }
 
-void scrolling_lines::reflow(source_position anchor)
+void scrolling_lines::reflow()
 {
     lines_.clear();
     top_ = 0;
     if (get_size().width_ <= 0 || get_size().height_ <= 0) return;
     auto const width = static_cast<std::size_t>(get_size().width_);
     layout_lines(width);
-    while (top_ < last_top() && lines_[top_ + 1].offset.at_or_before(anchor))
+    while (top_ < last_top() && lines_[top_ + 1].offset.at_or_before(anchor_))
         ++top_;
     on_redraw({
         {{}, get_size()}
@@ -182,6 +181,8 @@ void scrolling_lines::do_event(std::any const &event, event_context &context)
         default:
             return basic_component::do_event(event, context);
     }
+    if (!lines_.empty() && (previous != top_ || key->key == vk::home))
+        anchor_ = lines_[top_].offset;
     if (previous != top_)
         on_redraw({
             {{}, get_size()}
