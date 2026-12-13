@@ -133,6 +133,8 @@ target_sources(munin
         include/munin/grid_layout.hpp
         include/munin/horizontal_scrollbar.hpp
         include/munin/horizontal_strip_layout.hpp
+        include/munin/scrolling_lines.hpp
+        include/munin/table.hpp
         include/munin/wrapped_text.hpp
         include/munin/image.hpp
         include/munin/layout.hpp

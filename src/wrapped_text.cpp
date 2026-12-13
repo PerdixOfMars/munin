@@ -1,87 +1,163 @@
 #include "munin/wrapped_text.hpp"
 
 #include "munin/render_surface.hpp"
+#include "munin/table.hpp"
 
 #include <terminalpp/virtual_key.hpp>
 
 #include <algorithm>
 namespace munin {
+namespace {
+template <class Emit>
+void wrap(std::string const &text, std::size_t width, Emit emit)
+{
+    std::size_t start = 0;
+    do
+    {
+        auto end = std::min(start + width, text.size());
+        if (end < text.size())
+        {
+            auto const space = text.rfind(' ', end);
+            if (space != std::string::npos && space > start) end = space;
+        }
+        emit(start, text.substr(start, end - start));
+        start = text.find_first_not_of(' ', end);
+    } while (start != std::string::npos);
+}
+}  // namespace
 void wrapped_text::set_content(std::vector<std::string> paragraphs)
 {
     if (paragraphs == paragraphs_) return;
-    auto const was = scrollable();
     paragraphs_ = std::move(paragraphs);
-    reflow(0);
+    reset_content();
+}
+void wrapped_text::layout_lines(std::size_t width)
+{
+    for (std::size_t i = 0; i < paragraphs_.size(); ++i)
+    {
+        if (i)
+            lines_.push_back({
+                {i, 0},
+                {}
+            });
+        wrap(paragraphs_[i], width, [&](auto offset, auto text) {
+            lines_.push_back({
+                {i, offset + 1},
+                terminalpp::string{text}
+            });
+        });
+    }
+}
+table::table(std::string first, std::string second)
+  : headings_{std::move(first), std::move(second)}
+{
+}
+void table::set_rows(std::vector<row> rows)
+{
+    if (rows == rows_) return;
+    rows_ = std::move(rows);
+    reset_content();
+}
+void table::layout_lines(std::size_t width)
+{
+    auto preferred = headings_.second.size();
+    for (auto const &r : rows_)
+        preferred = std::max(preferred, r.second.size());
+    auto right = std::max(std::size_t{1}, std::min(preferred, width / 2));
+    auto left = width > 2 ? width - 1 - right : 1;
+    auto combine = [&](std::string a, std::string const &b) {
+        a.resize(left, ' ');
+        return terminalpp::string{a + " " + b};
+    };
+    header_ = combine(headings_.first, headings_.second);
+    for (std::size_t i = 0; i < rows_.size(); ++i)
+    {
+        auto cells = [](auto const &text, auto size) {
+            struct fragment
+            {
+                std::size_t offset = std::string::npos;
+                std::string text;
+            };
+            std::vector<fragment> result;
+            wrap(text, size, [&](auto offset, auto part) {
+                result.push_back({offset, std::move(part)});
+            });
+            return result;
+        };
+        auto a = cells(rows_[i].first, left);
+        auto b = cells(rows_[i].second, right);
+        auto height = std::max(a.size(), b.size());
+        a.resize(height);
+        b.resize(height);
+        for (std::size_t y = 0; y < height; ++y)
+            lines_.push_back({
+                {i, a[y].offset, b[y].offset},
+                combine(a[y].text, b[y].text)
+            });
+    }
+}
+void scrolling_lines::reset_content()
+{
+    auto was = scrollable();
+    reflow({});
     if (was != scrollable()) on_scrollable_changed(scrollable());
 }
-
-void wrapped_text::do_set_size(terminalpp::extent const &size)
+void scrolling_lines::do_set_size(terminalpp::extent const &size)
 {
     if (size == get_size()) return;
     auto const was = scrollable();
-    auto const anchor = lines_.empty() ? 0 : lines_[top_].offset;
+    auto const anchor =
+        lines_.empty() ? source_position{} : lines_[top_].offset;
     basic_component::do_set_size(size);
     reflow(anchor);
     if (was != scrollable()) on_scrollable_changed(scrollable());
 }
 
-void wrapped_text::reflow(std::size_t anchor)
+void scrolling_lines::reflow(source_position anchor)
 {
     lines_.clear();
     top_ = 0;
     if (get_size().width_ <= 0 || get_size().height_ <= 0) return;
     auto const width = static_cast<std::size_t>(get_size().width_);
-    std::size_t base = 0;
-    for (auto const &text : paragraphs_)
-    {
-        if (base) lines_.push_back({base - 1, {}});
-        std::size_t start = 0;
-        do
-        {
-            auto end = std::min(start + width, text.size());
-            if (end < text.size())
-            {
-                auto const space = text.rfind(' ', end);
-                if (space != std::string::npos && space > start) end = space;
-            }
-            lines_.push_back(
-                {base + start,
-                 terminalpp::string{text.substr(start, end - start)}});
-            start = text.find_first_not_of(' ', end);
-        } while (start != std::string::npos);
-        base += text.size() + 2;
-    }
-    while (top_ < last_top() && lines_[top_ + 1].offset <= anchor) ++top_;
+    layout_lines(width);
+    while (top_ < last_top() && lines_[top_ + 1].offset.at_or_before(anchor))
+        ++top_;
     on_redraw({
         {{}, get_size()}
     });
 }
 
-std::size_t wrapped_text::last_top() const
+std::size_t scrolling_lines::body_height() const
 {
-    auto height = static_cast<std::size_t>(get_size().height_);
+    return static_cast<std::size_t>(
+        std::max(0, get_size().height_ - (header_.empty() ? 0 : 1)));
+}
+std::size_t scrolling_lines::last_top() const
+{
+    auto height = body_height();
+    if (!height) return 0;
     return lines_.size() > height ? lines_.size() - height : 0;
 }
-bool wrapped_text::scrollable() const
+bool scrolling_lines::scrollable() const
 {
     return last_top() != 0;
 }
-bool wrapped_text::do_can_receive_focus() const
+bool scrolling_lines::do_can_receive_focus() const
 {
     // Traversal also checks eligibility before releasing existing focus.
-    return has_focus() || scrollable();
+    return has_focus() || scrollable() || focus_when_fitting();
 }
-terminalpp::extent wrapped_text::do_get_preferred_size() const
+terminalpp::extent scrolling_lines::do_get_preferred_size() const
 {
     return {1, 1};
 }
 
-void wrapped_text::do_event(std::any const &event, event_context &context)
+void scrolling_lines::do_event(std::any const &event, event_context &context)
 {
     auto key = std::any_cast<terminalpp::virtual_key>(&event);
     if (!key || !has_focus()) return basic_component::do_event(event, context);
     auto previous = top_;
-    auto page = static_cast<std::size_t>(get_size().height_);
+    auto page = body_height();
     using terminalpp::vk;
     switch (key->key)
     {
@@ -112,22 +188,24 @@ void wrapped_text::do_event(std::any const &event, event_context &context)
         });
 }
 
-void wrapped_text::do_draw(
+void scrolling_lines::do_draw(
     render_surface &surface, terminalpp::rectangle const &region) const
 {
     for (auto y = region.origin_.y_;
          y < region.origin_.y_ + region.size_.height_;
          ++y)
     {
-        auto row = top_ + y;
+        bool heading = !header_.empty() && y == 0;
+        auto row = top_ + y - (!header_.empty() && !heading ? 1 : 0);
+        auto cells = heading             ? &header_
+                   : row < lines_.size() ? &lines_[row].cells
+                                         : nullptr;
         for (auto x = region.origin_.x_;
              x < region.origin_.x_ + region.size_.width_;
              ++x)
         {
-            surface[x][y] = row < lines_.size()
-                                 && static_cast<std::size_t>(x)
-                                        < lines_[row].cells.size()
-                              ? lines_[row].cells[x]
+            surface[x][y] = cells && static_cast<std::size_t>(x) < cells->size()
+                              ? (*cells)[x]
                               : terminalpp::element{' '};
         }
     }
