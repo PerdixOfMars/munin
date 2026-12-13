@@ -7,6 +7,7 @@
 #include <munin/table.hpp>
 #include <munin/view.hpp>
 #include <munin/wrapped_text.hpp>
+#include <terminalpp/mouse.hpp>
 #include <terminalpp/virtual_key.hpp>
 
 using namespace terminalpp::literals;
@@ -152,6 +153,42 @@ TEST(wrapped_text, wraps_words_and_splits_only_overlong_words)
     text.set_content({});
     text.set_size({1, 1});
     check(text, {" "_ts});
+}
+
+TEST(wrapped_text, unrelated_key_preserves_focus_and_passage_without_redrawing)
+{
+    munin::wrapped_text text;
+    text.set_content({"abcd efgh ijkl mnop"});
+    text.set_size({4, 2});
+    text.set_focus();
+    munin::event_context context;
+    text.event(terminalpp::virtual_key{terminalpp::vk::cursor_down}, context);
+    check(text, {"efgh"_ts, "ijkl"_ts});
+    bool redrawn = false;
+    text.on_redraw.connect([&](auto const &) { redrawn = true; });
+    text.event(terminalpp::virtual_key{terminalpp::vk::cursor_left}, context);
+    EXPECT_FALSE(redrawn);
+    EXPECT_TRUE(text.has_focus());
+    check(text, {"efgh"_ts, "ijkl"_ts});
+}
+
+TEST(wrapped_text, ignores_scroll_keys_until_mouse_press_gives_focus)
+{
+    munin::wrapped_text text;
+    text.set_content({"abcd efgh"});
+    text.set_size({4, 1});
+    munin::event_context context;
+    terminalpp::virtual_key down{terminalpp::vk::cursor_down};
+    text.event(down, context);
+    EXPECT_FALSE(text.has_focus());
+    check(text, {"abcd"_ts});
+    text.event(
+        terminalpp::mouse::event{
+            terminalpp::mouse::event_type::left_button_down},
+        context);
+    ASSERT_TRUE(text.has_focus());
+    text.event(down, context);
+    check(text, {"efgh"_ts});
 }
 
 TEST(wrapped_text, scrolls_by_line_and_page_and_preserves_a_passage_on_resize)
