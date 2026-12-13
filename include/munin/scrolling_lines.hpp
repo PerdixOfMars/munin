@@ -43,7 +43,10 @@ protected:
     void reset_content();
 
 private:
-    void reflow(source_position anchor);
+    // The first visible line can move when more content fits. Only reader
+    // input or replacement content changes the requested position.
+    source_position anchor_;
+    void reflow();
     std::size_t body_height() const;
     std::size_t last_top() const;
     bool do_can_receive_focus() const override;

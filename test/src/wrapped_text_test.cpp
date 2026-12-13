@@ -70,6 +70,41 @@ TEST(
     check(t, {"A    B"_ts, "a    X"_ts, "bcde  "_ts, "f     "_ts});
 }
 
+TEST(wrapped_text, retains_source_position_through_intermediate_widths_and_fit)
+{
+    munin::wrapped_text text;
+    text.set_content({"abcdefgh"});
+    text.set_size({2, 1});
+    text.set_focus();
+    munin::event_context context;
+    text.event(terminalpp::virtual_key{terminalpp::vk::cursor_down}, context);
+    text.set_size({3, 1});
+    text.set_size({8, 1});
+    text.set_size({2, 1});
+    check(text, {"cd"_ts});
+    text.set_content({"abcdefghij"});
+    check(text, {"ab"_ts});
+}
+TEST(table, retains_a_row_through_resize_until_the_reader_moves)
+{
+    munin::table t{"A", "B"};
+    t.set_rows({
+        {"a", "1"},
+        {"b", "2"},
+        {"c", "3"}
+    });
+    t.set_size({3, 2});
+    t.set_focus();
+    munin::event_context context;
+    t.event(terminalpp::virtual_key{terminalpp::vk::end}, context);
+    t.set_size({3, 4});
+    t.set_size({3, 2});
+    check(t, {"A B"_ts, "c 3"_ts});
+    t.event(terminalpp::virtual_key{terminalpp::vk::home}, context);
+    t.set_size({3, 4});
+    t.set_size({3, 2});
+    check(t, {"A B"_ts, "a 1"_ts});
+}
 TEST(wrapped_text, only_movement_redraws_at_either_limit)
 {
     munin::wrapped_text text;
