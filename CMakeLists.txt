@@ -133,6 +133,7 @@ target_sources(munin
         include/munin/grid_layout.hpp
         include/munin/horizontal_scrollbar.hpp
         include/munin/horizontal_strip_layout.hpp
+        include/munin/wrapped_text.hpp
         include/munin/image.hpp
         include/munin/layout.hpp
         include/munin/list.hpp
@@ -177,6 +178,7 @@ target_sources(munin
         src/grid_layout.cpp
         src/horizontal_scrollbar.cpp
         src/horizontal_strip_layout.cpp
+        src/wrapped_text.cpp
         src/image.cpp
         src/layout.cpp
         src/list.cpp
@@ -338,6 +340,7 @@ target_sources(munin_tester
         test/src/horizontal_scrollbar/horizontal_scrollbar_json_test.cpp
         test/src/horizontal_scrollbar/horizontal_scrollbar_test.cpp
         test/src/image/image_json_test.cpp
+        test/src/wrapped_text_test.cpp
         test/src/image/image_test.cpp
         test/src/image/image_redraw_test.cpp
         test/src/image/new_image_test.cpp
