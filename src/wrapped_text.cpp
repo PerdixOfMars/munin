@@ -68,7 +68,8 @@ bool wrapped_text::scrollable() const
 }
 bool wrapped_text::do_can_receive_focus() const
 {
-    return scrollable();
+    // Traversal also checks eligibility before releasing existing focus.
+    return has_focus() || scrollable();
 }
 terminalpp::extent wrapped_text::do_get_preferred_size() const
 {

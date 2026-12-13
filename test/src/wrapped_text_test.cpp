@@ -1,8 +1,10 @@
 #include "assert_similar.hpp"
 
 #include <gtest/gtest.h>
+#include <munin/button.hpp>
 #include <munin/event_context.hpp>
 #include <munin/render_surface.hpp>
+#include <munin/view.hpp>
 #include <munin/wrapped_text.hpp>
 #include <terminalpp/virtual_key.hpp>
 
@@ -15,6 +17,38 @@ void check(
     munin::render_surface surface{canvas};
     text.draw(surface, {{}, text.get_size()});
     assert_similar_canvas_block(expected, canvas);
+}
+
+TEST(wrapped_text, forward_traversal_leaves_after_resize_and_skips_fitting_text)
+{
+    auto text = std::make_shared<munin::wrapped_text>();
+    auto next = munin::make_button("Next");
+    auto group = munin::columns(text, next);
+    text->set_content({"abcd efgh"});
+    text->set_size({4, 1});
+    text->set_focus();
+    ASSERT_TRUE(text->has_focus());
+    text->set_size({4, 2});
+    group->focus_next();
+    EXPECT_TRUE(next->has_focus());
+    group->focus_previous();
+    EXPECT_FALSE(text->has_focus());
+}
+
+TEST(wrapped_text, backward_traversal_leaves_after_content_shortens)
+{
+    auto text = std::make_shared<munin::wrapped_text>();
+    auto previous = munin::make_button("Previous");
+    auto group = munin::columns(previous, text);
+    text->set_content({"abcd efgh"});
+    text->set_size({4, 1});
+    text->set_focus();
+    ASSERT_TRUE(text->has_focus());
+    text->set_content({"abcd"});
+    group->focus_previous();
+    EXPECT_TRUE(previous->has_focus());
+    group->focus_next();
+    EXPECT_FALSE(text->has_focus());
 }
 
 TEST(wrapped_text, wraps_words_and_splits_only_overlong_words)
