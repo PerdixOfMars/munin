@@ -123,11 +123,9 @@ target_sources(munin
         include/munin/basic_component.hpp
         include/munin/brush.hpp
         include/munin/button.hpp
-        include/munin/constant_model.hpp
-        include/munin/model.hpp
-        include/munin/value_model.hpp
         include/munin/component.hpp
         include/munin/composite_component.hpp
+        include/munin/constant_model.hpp
         include/munin/container.hpp
         include/munin/edit.hpp
         include/munin/event_context.hpp
@@ -142,6 +140,7 @@ target_sources(munin
         include/munin/image.hpp
         include/munin/layout.hpp
         include/munin/list.hpp
+        include/munin/model.hpp
         include/munin/mouse_event.hpp
         include/munin/null_layout.hpp
         include/munin/padding_layout.hpp
@@ -153,6 +152,7 @@ target_sources(munin
         include/munin/text_area.hpp
         include/munin/titled_frame.hpp
         include/munin/toggle_button.hpp
+        include/munin/value_model.hpp
         include/munin/vertical_strip_layout.hpp
         include/munin/window.hpp
         include/munin/vertical_scrollbar.hpp
@@ -160,12 +160,12 @@ target_sources(munin
         ${MUNIN_GENERATED_VERSION_HEADER}
         include/munin/view.hpp
         include/munin/viewport.hpp
+        include/munin/with_model.hpp
     
         include/munin/detail/adaptive_fill.hpp
         include/munin/detail/algorithm.hpp
-        include/munin/detail/model_binding.hpp
-        include/munin/with_model.hpp
         include/munin/detail/json_adaptors.hpp
+        include/munin/detail/model_binding.hpp
     
         src/aligned_layout.cpp
         src/animator.cpp
@@ -309,7 +309,6 @@ target_sources(munin_tester
         test/src/basic_component/unfocused_basic_component_test.cpp
         test/src/basic_component/focused_basic_component_test.cpp
         test/src/basic_component/basic_component_test.cpp
-        test/src/model/model_test.cpp
         test/src/brush/brush_model_test.cpp
         test/src/brush/brush_test.cpp
         test/src/brush/brush_json_test.cpp
@@ -355,6 +354,7 @@ target_sources(munin_tester
         test/src/image/new_image_test.cpp
         test/src/list/list_json_test.cpp
         test/src/list/list_test.cpp
+        test/src/model/model_test.cpp
         test/src/null_layout/null_layout_test.cpp
         test/src/padding_layout/padding_layout_test.cpp
         test/src/render_surface/render_surface_capabilities_test.cpp
@@ -386,6 +386,7 @@ target_sources(munin_tester
         test/src/viewport/viewport_keypress_test.cpp
         test/src/viewport/viewport_redraw_test.cpp
         test/src/viewport/viewport_size_test.cpp
+        test/src/window/shared_brush_test.cpp
         test/src/window/window_json_test.cpp
         test/src/window/window_test.cpp
         test/src/window/window_render_capabilities_test.cpp

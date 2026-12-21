@@ -30,6 +30,20 @@ TEST(a_value_model, publishes_every_assignment_and_preserves_old_snapshots)
     EXPECT_EQ((std::vector<int>{2, 2}), seen);
 }
 
+TEST(a_throwing_observer, cancels_nested_writes_and_allows_later_publication)
+{
+    auto source = munin::make_model(0);
+    auto connection = source->observe([&] {
+        source->set(2);
+        throw std::runtime_error("observer");
+    });
+    EXPECT_THROW(source->set(1), std::runtime_error);
+    EXPECT_EQ(1, *source->snapshot());
+    connection.disconnect();
+    source->set(3);
+    EXPECT_EQ(3, *source->snapshot());
+}
+
 TEST(a_value_model, completes_each_publication_before_nested_writes)
 {
     auto source = munin::make_model(0);

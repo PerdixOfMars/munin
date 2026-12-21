@@ -8,6 +8,12 @@ This context defines the user-interface vocabulary specific to Munin as a termin
 A renderable Munin UI element that owns bounds, focus behavior, event handling, and JSON introspection.
 _Avoid_: Widget node, control object
 
+**Model**:
+A source of current presentation data that multiple Components can observe independently of focus and input dispatch.
+
+**Binding**:
+A relationship owned by a Component that keeps one of its presentation roles synchronised with a Model. Replacing a Binding affects only that role on that Component.
+
 **Automation ID**:
 A stable, authored identifier attached to a **Component** so automation can locate it independently of label text, layout position, or tree path.
 _Avoid_: Label, selector text, DOM path

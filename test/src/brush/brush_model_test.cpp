@@ -12,6 +12,45 @@ using namespace terminalpp::literals;
 namespace {
 using rows = std::vector<terminalpp::string>;
 
+TEST(a_legacy_brush_subclass, retains_value_overloads_and_virtual_dispatch)
+{
+    struct derived : munin::brush
+    {
+        using brush::brush;
+        bool do_can_receive_focus() const override
+        {
+            return true;
+        }
+    };
+    derived brush{};
+    brush.set_focus();
+    EXPECT_TRUE(brush.has_focus());
+    std::shared_ptr<munin::brush> (*factory)(terminalpp::string) =
+        &munin::make_brush;
+    void (munin::brush::*replace)(rows const &) = &munin::brush::set_pattern;
+    auto other = factory("legacy");
+    ((*other).*replace)({"one"_ts, "two"_ts});
+    EXPECT_EQ(terminalpp::extent(3, 2), other->get_preferred_size());
+    brush.set_pattern("plain");
+    EXPECT_EQ(terminalpp::extent(5, 1), brush.get_preferred_size());
+}
+
+TEST(a_rebound_brush, ignores_the_superseded_redraw_during_layout)
+{
+    munin::brush brush;
+    auto source = munin::make_model(rows{"first"_ts});
+    int redraws = 0;
+    bool replace = true;
+    brush.on_preferred_size_changed.connect([&] {
+        if (std::exchange(replace, false)) brush.set_pattern("next");
+    });
+    brush.on_redraw.connect([&](auto const &) { ++redraws; });
+    brush.set_model(source);
+    source->set({"obsolete"_ts});
+    EXPECT_EQ(1, redraws);
+    EXPECT_EQ("next", brush.to_json()["pattern"]["content"][0]);
+}
+
 class custom_source final : public munin::model<rows>
 {
 public:
