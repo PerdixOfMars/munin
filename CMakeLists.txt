@@ -123,6 +123,9 @@ target_sources(munin
         include/munin/basic_component.hpp
         include/munin/brush.hpp
         include/munin/button.hpp
+        include/munin/constant_model.hpp
+        include/munin/model.hpp
+        include/munin/value_model.hpp
         include/munin/component.hpp
         include/munin/composite_component.hpp
         include/munin/container.hpp
@@ -304,6 +307,7 @@ target_sources(munin_tester
         test/src/basic_component/unfocused_basic_component_test.cpp
         test/src/basic_component/focused_basic_component_test.cpp
         test/src/basic_component/basic_component_test.cpp
+        test/src/model/model_test.cpp
         test/src/brush/brush_test.cpp
         test/src/brush/brush_json_test.cpp
         test/src/brush/brush_redraw_test.cpp
