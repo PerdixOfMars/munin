@@ -50,7 +50,7 @@ TEST(a_clipped_image, clears_every_visible_cell_when_it_shrinks)
 {
     auto source =
         munin::make_model(std::vector<terminalpp::string>{"abcdefgh"});
-    auto image = munin::make_image() | munin::with_model(source);
+    auto image = munin::make_image_from_model(source);
     image->set_size({4, 1});
     terminalpp::canvas canvas({4, 1});
     munin::render_surface surface{canvas};

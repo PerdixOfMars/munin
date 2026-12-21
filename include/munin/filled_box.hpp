@@ -91,4 +91,11 @@ MUNIN_EXPORT
 std::shared_ptr<filled_box> make_fill(
     std::function<filled_box::fill_function_type> fill_function);
 
+//* =========================================================================
+/// \brief Create a filled box following a non-null terminalpp::element model.
+//* =========================================================================
+MUNIN_EXPORT
+std::shared_ptr<filled_box> make_fill_from_model(
+    std::shared_ptr<model<terminalpp::element> const> source);
+
 }  // namespace munin

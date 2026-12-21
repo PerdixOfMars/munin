@@ -1,6 +1,7 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/model.hpp"
 
 #include <terminalpp/string.hpp>
 
@@ -71,5 +72,12 @@ private:
 //* =========================================================================
 MUNIN_EXPORT
 std::shared_ptr<status_bar> make_status_bar(animator &anim);
+
+//* =========================================================================
+/// \brief Create a status bar following a non-null terminalpp::string model.
+//* =========================================================================
+MUNIN_EXPORT
+std::shared_ptr<status_bar> make_status_bar_from_model(
+    animator &anim, std::shared_ptr<model<terminalpp::string> const> source);
 
 }  // namespace munin

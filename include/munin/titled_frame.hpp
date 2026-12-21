@@ -1,6 +1,7 @@
 #pragma once
 
 #include "munin/frame.hpp"
+#include "munin/model.hpp"
 
 #include <terminalpp/string.hpp>
 
@@ -89,5 +90,12 @@ MUNIN_EXPORT
 std::shared_ptr<titled_frame> make_titled_frame(
     terminalpp::string const &title,
     std::shared_ptr<component> const &associated_component);
+
+//* =========================================================================
+/// \brief Create a titled frame following a non-null terminalpp::string model.
+//* =========================================================================
+MUNIN_EXPORT
+std::shared_ptr<titled_frame> make_titled_frame_from_model(
+    std::shared_ptr<model<terminalpp::string> const> source);
 
 }  // namespace munin

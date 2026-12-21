@@ -375,4 +375,13 @@ std::shared_ptr<image> make_image(
     return std::make_shared<image>(std::move(content), std::move(fill));
 }
 
+// ==========================================================================
+// MAKE_IMAGE_FROM_MODEL
+// ==========================================================================
+std::shared_ptr<image> make_image_from_model(
+    std::shared_ptr<model<image_content> const> source)
+{
+    return make_image() | with_model(std::move(source));
+}
+
 }  // namespace munin

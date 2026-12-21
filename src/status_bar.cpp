@@ -176,4 +176,13 @@ std::shared_ptr<status_bar> make_status_bar(animator &anim)
     return std::make_shared<status_bar>(anim);
 }
 
+// ==========================================================================
+// MAKE_STATUS_BAR_FROM_MODEL
+// ==========================================================================
+std::shared_ptr<status_bar> make_status_bar_from_model(
+    animator &anim, std::shared_ptr<model<terminalpp::string> const> source)
+{
+    return make_status_bar(anim) | with_model(std::move(source));
+}
+
 }  // namespace munin

@@ -112,4 +112,13 @@ std::shared_ptr<filled_box> make_fill(
     return std::make_shared<filled_box>(std::move(fill_function));
 }
 
+// ==========================================================================
+// MAKE_FILL_FROM_MODEL
+// ==========================================================================
+std::shared_ptr<filled_box> make_fill_from_model(
+    std::shared_ptr<model<terminalpp::element> const> source)
+{
+    return make_fill(' ') | with_model(std::move(source));
+}
+
 }  // namespace munin

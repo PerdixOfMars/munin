@@ -1,6 +1,7 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/model.hpp"
 
 #include <terminalpp/string.hpp>
 
@@ -136,5 +137,12 @@ std::shared_ptr<image> make_image(
 MUNIN_EXPORT
 std::shared_ptr<image> make_image(
     std::vector<terminalpp::string> content, terminalpp::element fill = ' ');
+
+//* =========================================================================
+/// \brief Create a image following a non-null image_content model.
+//* =========================================================================
+MUNIN_EXPORT
+std::shared_ptr<image> make_image_from_model(
+    std::shared_ptr<model<image_content> const> source);
 
 }  // namespace munin

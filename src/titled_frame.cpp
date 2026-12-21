@@ -228,4 +228,13 @@ std::shared_ptr<titled_frame> make_titled_frame(
     return frame;
 }
 
+// ==========================================================================
+// MAKE_TITLED_FRAME_FROM_MODEL
+// ==========================================================================
+std::shared_ptr<titled_frame> make_titled_frame_from_model(
+    std::shared_ptr<model<terminalpp::string> const> source)
+{
+    return make_titled_frame("") | with_model(std::move(source));
+}
+
 }  // namespace munin
