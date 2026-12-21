@@ -52,6 +52,9 @@ public:
         const override;
 
 protected:
+    /// \brief Follow a terminal string without changing the frame style.
+    void do_set_model(std::shared_ptr<model_base const> source) override;
+
     //* =====================================================================
     /// \brief Called by to_json().  Derived classes must override this
     /// function in order to add additional data about their implementation
