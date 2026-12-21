@@ -9,11 +9,13 @@
 #include <terminalpp/rectangle.hpp>
 
 #include <any>
+#include <memory>
 #include <vector>
 
 namespace munin {
 
 class event_context;
+class model_base;
 class render_surface;
 
 //* =========================================================================
@@ -29,6 +31,13 @@ public:
     /// \brief Destructor
     //* =====================================================================
     virtual ~component() = default;
+
+    //* =====================================================================
+    /// \brief Bind the primary presentation role to a live source.
+    /// Throws std::invalid_argument for a null or incompatible source,
+    /// including components without a primary model role.
+    //* =====================================================================
+    void set_model(std::shared_ptr<model_base const> source);
 
     //* =====================================================================
     /// \brief Sets the position of this component.  This does not cause a
@@ -210,6 +219,9 @@ public:
     boost::signals2::signal<void()> on_cursor_position_changed;
 
 protected:
+    /// \brief Override to accept a model for the primary presentation role.
+    virtual void do_set_model(std::shared_ptr<model_base const> source);
+
     //* =====================================================================
     /// \brief Constructor
     //* =====================================================================
@@ -362,6 +374,22 @@ struct MUNIN_EXPORT with_id
     }
 
     std::string id_;
+};
+
+/// \brief Bind a model while preserving the concrete component pointer.
+template <typename Source>
+struct with_model
+{
+    template <typename ComponentType>
+    friend std::shared_ptr<ComponentType> operator|(
+        std::shared_ptr<ComponentType> const &component,
+        with_model const &binding)
+    {
+        component->set_model(binding.source_);
+        return component;
+    }
+
+    std::shared_ptr<Source> source_;
 };
 
 }  // namespace munin

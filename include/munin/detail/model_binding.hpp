@@ -18,9 +18,12 @@ public:
         install(std::move(source));
     }
 
-    void bind(source_type source)
+    void bind(std::shared_ptr<model_base const> source)
     {
-        install(std::move(source));
+        auto typed =
+            std::dynamic_pointer_cast<model<T> const>(std::move(source));
+        if (!typed) throw std::invalid_argument("Incompatible model type");
+        install(std::move(typed));
         auto refresh = refresh_;
         refresh();
     }

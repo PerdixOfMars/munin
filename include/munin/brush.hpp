@@ -2,7 +2,6 @@
 
 #include "munin/basic_component.hpp"
 #include "munin/detail/model_binding.hpp"
-#include "munin/with_model.hpp"
 
 #include <terminalpp/string.hpp>
 
@@ -53,11 +52,10 @@ public:
     //* =====================================================================
     void set_pattern(std::vector<terminalpp::string> const &pattern);
 
-    /// \brief Follow a non-null pattern immediately, retaining its source.
-    /// Any set_pattern overload replaces it with a private constant.
-    void set_model(std::shared_ptr<model<brush_pattern> const> source);
-
 protected:
+    /// \brief Follow a brush_pattern until a setter replaces it.
+    void do_set_model(std::shared_ptr<model_base const> source) override;
+
     //* =====================================================================
     /// \brief Returns true if it is allowed for the component to receive
     /// focus, false otherwise.  This is used by the focus functions of

@@ -62,9 +62,9 @@ void brush::set_pattern(std::vector<terminalpp::string> const &pattern)
 }
 
 // ==========================================================================
-// SET_MODEL
+// DO_SET_MODEL
 // ==========================================================================
-void brush::set_model(std::shared_ptr<model<brush_pattern> const> source)
+void brush::do_set_model(std::shared_ptr<model_base const> source)
 {
     pattern_.bind(std::move(source));
 }

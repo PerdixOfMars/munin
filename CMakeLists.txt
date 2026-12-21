@@ -316,6 +316,7 @@ target_sources(munin_tester
         test/src/brush/new_brush_test.cpp
         test/src/button/button_test.cpp
         test/src/button/button_json_test.cpp
+        test/src/component/component_model_test.cpp
         test/src/component/component_event_test.cpp
         test/src/compass_layout/compass_layout_test.cpp
         test/src/composite_component/composite_component_test.cpp

@@ -8,19 +8,25 @@
 
 namespace munin {
 
+/// \brief Common base for passing a typed source through a component pointer.
+class model_base
+{
+public:
+    virtual ~model_base() = default;
+};
+
 //* =========================================================================
 /// \brief Read-only presentation data on the host's serial UI context.
 /// Custom sources install an immutable snapshot before invoking observers.
 /// Deliver synchronously and honour disconnection, including during delivery.
 //* =========================================================================
 template <typename T>
-class model
+class model : public model_base
 {
 public:
     using value_type = T;
     using snapshot_type = std::shared_ptr<T const>;
     using observer_type = std::function<void()>;
-    virtual ~model() = default;
 
     /// \brief Retain the current value across updates or source destruction.
     [[nodiscard]] snapshot_type snapshot() const
