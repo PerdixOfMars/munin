@@ -337,6 +337,7 @@ target_sources(munin_tester
         test/src/edit/edit_mouse_test.cpp
         test/src/edit/edit_with_content_test.cpp
         test/src/filled_box/new_filled_box_test.cpp
+        test/src/filled_box/fill_model_test.cpp
         test/src/filled_box/filled_box_test.cpp
         test/src/filled_box/functional_filled_box_test.cpp
         test/src/framed_component/framed_component_focus_test.cpp

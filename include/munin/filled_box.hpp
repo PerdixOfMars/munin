@@ -1,11 +1,11 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/detail/model_binding.hpp"
 
 #include <terminalpp/element.hpp>
 
 #include <functional>
-
 
 namespace munin {
 
@@ -34,6 +34,9 @@ public:
     void set_preferred_size(terminalpp::extent preferred_size);
 
 protected:
+    /// \brief Follow a terminal element in place of the previous fill.
+    void do_set_model(std::shared_ptr<model_base const> source) override;
+
     //* =====================================================================
     /// \brief Returns true if it is allowed for the component to receive
     /// focus, false otherwise.  This is used by the focus functions of
@@ -70,6 +73,7 @@ protected:
     [[nodiscard]] nlohmann::json do_to_json() const override;
 
 private:
+    detail::model_binding<terminalpp::element> fill_;
     std::function<fill_function_type> fill_function_;
     terminalpp::extent preferred_size_;
 };
