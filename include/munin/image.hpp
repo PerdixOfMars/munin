@@ -8,6 +8,8 @@
 
 namespace munin {
 
+using image_content = std::vector<terminalpp::string>;
+
 //* =========================================================================
 /// \brief A class that models a box that is always filled with a centred
 /// pattern.
@@ -67,6 +69,10 @@ public:
     void set_can_receive_focus(bool can_receive_focus);
 
 protected:
+    /// \brief Follow multiline image_content. An empty line alone clears the
+    /// image.
+    void do_set_model(std::shared_ptr<model_base const> source) override;
+
     //* =====================================================================
     /// \brief Returns true if it is allowed for the component to receive
     /// focus, false otherwise.  This is used by the focus functions of
@@ -103,6 +109,7 @@ protected:
     [[nodiscard]] nlohmann::json do_to_json() const override;
 
 private:
+    void content_changed();
     struct impl;
     std::unique_ptr<impl> pimpl_;
 };

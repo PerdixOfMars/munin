@@ -350,6 +350,7 @@ target_sources(munin_tester
         test/src/horizontal_scrollbar/horizontal_scrollbar_test.cpp
         test/src/image/image_json_test.cpp
         test/src/wrapped_text_test.cpp
+        test/src/image/image_model_test.cpp
         test/src/image/image_test.cpp
         test/src/image/image_redraw_test.cpp
         test/src/image/new_image_test.cpp
