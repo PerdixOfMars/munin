@@ -163,6 +163,8 @@ target_sources(munin
     
         include/munin/detail/adaptive_fill.hpp
         include/munin/detail/algorithm.hpp
+        include/munin/detail/model_binding.hpp
+        include/munin/with_model.hpp
         include/munin/detail/json_adaptors.hpp
     
         src/aligned_layout.cpp
@@ -308,6 +310,7 @@ target_sources(munin_tester
         test/src/basic_component/focused_basic_component_test.cpp
         test/src/basic_component/basic_component_test.cpp
         test/src/model/model_test.cpp
+        test/src/brush/brush_model_test.cpp
         test/src/brush/brush_test.cpp
         test/src/brush/brush_json_test.cpp
         test/src/brush/brush_redraw_test.cpp
