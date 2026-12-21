@@ -33,6 +33,10 @@ public:
     void set_message(terminalpp::string const &message);
 
 private:
+    /// \brief Follow a terminal string. Every publication restarts the marquee.
+    void do_set_model(std::shared_ptr<model_base const> source) override;
+    void message_changed();
+
     //* =====================================================================
     /// \brief Called by get_preferred_size().  Derived classes must override
     /// this function in order to get the size of the component in a custom
