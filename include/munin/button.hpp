@@ -3,6 +3,8 @@
 
 #include <terminalpp/string.hpp>
 
+#include <functional>
+
 namespace munin {
 
 //* =========================================================================
@@ -38,5 +40,19 @@ protected:
 //* =========================================================================
 MUNIN_EXPORT
 std::shared_ptr<button> make_button(terminalpp::string const &text);
+
+/// \brief Connect a click handler and preserve the concrete button pointer.
+struct on_click
+{
+    std::function<void()> handler_;
+
+    template <typename Button>
+    friend std::shared_ptr<Button> operator|(
+        std::shared_ptr<Button> const &component, on_click const &action)
+    {
+        component->on_click.connect(action.handler_);
+        return component;
+    }
+};
 
 }  // namespace munin
