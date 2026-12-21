@@ -59,3 +59,24 @@ TEST(a_live_status_bar, restarts_an_equal_message_without_disturbing_the_editor)
     EXPECT_EQ("go w"_ts, edit->get_text());
     EXPECT_EQ(2, edit->get_caret_position());
 }
+
+TEST(a_live_status_bar, schedules_the_next_frame_during_synchronous_repaint)
+{
+    auto animator = make_mock_animator();
+    auto now = std::chrono::steady_clock::time_point{};
+    ON_CALL(*animator, do_now()).WillByDefault([&] { return now; });
+    auto source = munin::make_model("abcdef"_ts);
+    auto bar = munin::make_status_bar(*animator) | munin::with_model(source);
+    bar->set_size({6, 1});
+    terminalpp::canvas canvas({6, 1});
+    munin::render_surface surface{canvas};
+    auto paint = [&] { bar->draw(surface, {{}, bar->get_size()}); };
+    bar->on_redraw.connect([&](auto const &) { paint(); });
+    paint();
+    now += 5s;
+    animator->redraw_components();
+    assert_similar_canvas_block({"cdef  "_ts}, canvas);
+    now += 30ms;
+    animator->redraw_components();
+    assert_similar_canvas_block({"      "_ts}, canvas);
+}
