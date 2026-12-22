@@ -5,7 +5,6 @@
 #include <munin/brush.hpp>
 #include <munin/render_surface.hpp>
 #include <munin/value_model.hpp>
-#include <munin/with_model.hpp>
 #include <terminalpp/canvas.hpp>
 
 using namespace terminalpp::literals;
