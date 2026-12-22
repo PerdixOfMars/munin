@@ -378,6 +378,7 @@ target_sources(munin_tester
         test/src/titled_frame/titled_frame_json_test.cpp
         test/src/titled_frame/title_model_test.cpp
         test/src/titled_frame/titled_frame_test.cpp
+        test/src/toggle_button/toggle_button_model_test.cpp
         test/src/toggle_button/toggle_button_test.cpp
         test/src/toggle_button/toggle_button_json_test.cpp
         test/src/vertical_scrollbar/vertical_scrollbar_json_test.cpp

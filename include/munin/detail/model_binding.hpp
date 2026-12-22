@@ -27,11 +27,20 @@ public:
     //* =====================================================================
     void bind(std::shared_ptr<model_base const> source)
     {
+        bind_without_refresh(std::move(source));
+        refresh_();
+    }
+
+    //* =====================================================================
+    /// \brief Install a source so the caller can update interaction policy
+    /// before performing the initial refresh.
+    //* =====================================================================
+    void bind_without_refresh(std::shared_ptr<model_base const> source)
+    {
         auto typed =
             std::dynamic_pointer_cast<model<T> const>(std::move(source));
         if (!typed) throw std::invalid_argument("Incompatible model type");
         install(std::move(typed));
-        refresh_();
     }
 
     //* =====================================================================
