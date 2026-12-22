@@ -10,6 +10,9 @@ template <typename T>
 class constant_model final : public model<T>
 {
 public:
+    //* =====================================================================
+    /// \brief Constructor
+    //* =====================================================================
     explicit constant_model(T value)
       : current_(std::make_shared<T const>(std::move(value)))
     {
@@ -20,15 +23,19 @@ private:
     {
         return current_;
     }
+
     boost::signals2::connection do_observe(
         typename model<T>::observer_type) const override
     {
         return {};
     }
+
     std::shared_ptr<T const> current_;
 };
 
+//* =========================================================================
 /// \brief Own a single constant presentation value.
+//* =========================================================================
 template <typename T>
 [[nodiscard]] std::shared_ptr<constant_model<T>> make_constant_model(T value)
 {

@@ -12,12 +12,19 @@ class model_binding
 {
 public:
     using source_type = std::shared_ptr<model<T> const>;
+
+    //* =====================================================================
+    /// \brief Constructor
+    //* =====================================================================
     model_binding(source_type source, std::function<void()> refresh)
       : refresh_(std::move(refresh))
     {
         install(std::move(source));
     }
 
+    //* =====================================================================
+    /// \brief Bind a new source, disconnecting the previous one.
+    //* =====================================================================
     void bind(std::shared_ptr<model_base const> source)
     {
         auto typed =
@@ -27,6 +34,9 @@ public:
         refresh_();
     }
 
+    //* =====================================================================
+    /// \brief Get a snapshot of the current value.
+    //* =====================================================================
     [[nodiscard]] auto snapshot() const
     {
         return source_->snapshot();

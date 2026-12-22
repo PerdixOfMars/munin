@@ -28,7 +28,9 @@ public:
     using snapshot_type = std::shared_ptr<T const>;
     using observer_type = std::function<void()>;
 
+    //* =====================================================================
     /// \brief Retain the current value across updates or source destruction.
+    //* =====================================================================
     [[nodiscard]] snapshot_type snapshot() const
     {
         auto current = do_snapshot();
@@ -36,7 +38,9 @@ public:
         return current;
     }
 
+    //* =====================================================================
     /// \brief Subscribe to future publications without an initial callback.
+    //* =====================================================================
     [[nodiscard]] boost::signals2::connection observe(
         observer_type observer) const
     {
