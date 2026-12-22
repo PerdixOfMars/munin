@@ -160,7 +160,6 @@ target_sources(munin
         ${MUNIN_GENERATED_VERSION_HEADER}
         include/munin/view.hpp
         include/munin/viewport.hpp
-        include/munin/with_model.hpp
     
         include/munin/detail/adaptive_fill.hpp
         include/munin/detail/algorithm.hpp
@@ -314,6 +313,7 @@ target_sources(munin_tester
         test/src/brush/brush_json_test.cpp
         test/src/brush/brush_redraw_test.cpp
         test/src/brush/new_brush_test.cpp
+        test/src/button/button_model_test.cpp
         test/src/button/button_test.cpp
         test/src/button/button_json_test.cpp
         test/src/component/component_model_test.cpp
