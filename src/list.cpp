@@ -281,7 +281,7 @@ void list::do_set_model(std::shared_ptr<model_base const> source)
 // ==========================================================================
 void list::set_items(std::vector<terminalpp::string> const &items)
 {
-    set_model(make_constant_model(items));
+    pimpl_->items_.bind(make_constant_model(items));
 }
 
 // ==========================================================================
