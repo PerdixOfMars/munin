@@ -7,6 +7,8 @@
 #include <munin/value_model.hpp>
 #include <terminalpp/canvas.hpp>
 
+#include <stdexcept>
+
 using namespace terminalpp::literals;
 namespace {
 using rows = std::vector<terminalpp::string>;
@@ -34,39 +36,64 @@ TEST(a_legacy_brush_subclass, retains_value_overloads_and_virtual_dispatch)
     EXPECT_EQ(terminalpp::extent(5, 1), brush.get_preferred_size());
 }
 
-TEST(a_rebound_brush, ignores_the_superseded_redraw_during_layout)
-{
-    munin::brush brush;
-    auto source = munin::make_model(rows{"first"_ts});
-    int redraws = 0;
-    bool replace = true;
-    brush.on_preferred_size_changed.connect([&] {
-        if (std::exchange(replace, false)) brush.set_pattern("next");
-    });
-    brush.on_redraw.connect([&](auto const &) { ++redraws; });
-    brush.set_model(source);
-    source->set({"obsolete"_ts});
-    EXPECT_EQ(1, redraws);
-    EXPECT_EQ("next", brush.to_json()["pattern"]["content"][0]);
-}
-
 class custom_source final : public munin::model<rows>
 {
 public:
     snapshot_type current = std::make_shared<rows>(rows{"AB"_ts});
     mutable boost::signals2::signal<void()> changed;
+    bool reject_subscription = false;
+    mutable int reads = 0;
 
 private:
     snapshot_type do_snapshot() const override
     {
+        ++reads;
         return current;
     }
     boost::signals2::connection do_observe(
         observer_type callback) const override
     {
+        if (reject_subscription)
+            throw std::runtime_error("subscription failed");
         return changed.connect(std::move(callback));
     }
 };
+
+TEST(a_bound_brush, keeps_its_subscription_when_the_replacement_throws)
+{
+    auto original = munin::make_model(rows{"first"_ts});
+    auto brush = munin::make_brush_from_model(original);
+    auto replacement = std::make_shared<custom_source>();
+    replacement->reject_subscription = true;
+    int redraws = 0;
+    brush->on_redraw.connect([&](auto const &) { ++redraws; });
+
+    EXPECT_THROW(brush->set_model(replacement), std::runtime_error);
+    EXPECT_EQ(0, replacement->reads);
+    EXPECT_EQ(0, redraws);
+    EXPECT_EQ("first", brush->to_json()["pattern"]["content"][0]);
+    original->set({"next"_ts});
+    EXPECT_EQ(1, redraws);
+    EXPECT_EQ("next", brush->to_json()["pattern"]["content"][0]);
+}
+
+TEST(a_bound_brush, finishes_redrawing_before_a_nested_value_is_published)
+{
+    auto source = munin::make_model(rows{"initial"_ts});
+    auto brush = munin::make_brush_from_model(source);
+    std::vector<std::string> seen;
+    brush->on_preferred_size_changed.connect([&] {
+        if (source->snapshot()->front() == "first"_ts)
+            source->set({"second"_ts});
+    });
+    brush->on_redraw.connect([&](auto const &) {
+        seen.push_back(
+            brush->to_json()["pattern"]["content"][0].get<std::string>());
+    });
+
+    source->set({"first"_ts});
+    EXPECT_EQ((std::vector<std::string>{"first", "second"}), seen);
+}
 
 TEST(two_unfocused_brushes, follow_until_one_replaces_an_equal_pattern)
 {
@@ -99,11 +126,9 @@ TEST(a_stack_brush, owns_exactly_one_subscription_until_replaced_or_destroyed)
         munin::brush brush;
         brush.set_model(source);
         brush.set_model(source);
+        EXPECT_EQ(0, source->reads);
         EXPECT_EQ(1U, source->changed.num_slots());
         EXPECT_THROW(brush.set_model(nullptr), std::invalid_argument);
-        auto invalid = std::make_shared<custom_source>();
-        invalid->current.reset();
-        EXPECT_THROW(brush.set_model(invalid), std::logic_error);
         int calls = 0;
         brush.on_redraw.connect([&](auto const &) { ++calls; });
         source->current = std::make_shared<rows>(rows{"XYZ"_ts});

@@ -74,9 +74,7 @@ void brush::do_set_model(std::shared_ptr<model_base const> source)
 // ==========================================================================
 void brush::pattern_changed()
 {
-    auto guard = pattern_.lifetime();
     on_preferred_size_changed();
-    if (guard.expired()) return;
     on_redraw({
         {{}, get_size()}
     });

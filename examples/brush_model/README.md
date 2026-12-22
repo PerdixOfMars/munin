@@ -21,8 +21,14 @@ Every raw setter replaces the receiving brush's binding with a constant, even fo
 
 ## Implementing a source
 
-Derive from `munin::model<T>` and implement `do_snapshot()` and `do_observe()`. Supply a non-null immutable snapshot that remains valid while a reader holds it. Subscribe without firing an initial callback. Publish on the host's serial UI context, install the new snapshot before notifying observers and honour disconnection. The binding synchronises immediately and owns the subscription until replacement or destruction.
+Derive from `munin::model<T>` and implement `do_snapshot()` and `do_observe()`. Always supply a non-null immutable snapshot that remains valid while a reader holds it. Binding does not probe the snapshot. Returning null violates the source contract and causes `snapshot()` to throw `std::logic_error` when read.
 
-A null source throws `std::invalid_argument`. A null snapshot throws `std::logic_error`. Either failure during initial validation preserves the previous binding.
+Subscribe without firing an initial callback. If subscription fails, throw without retaining the callback. Publish synchronously on the host's serial UI context, install the snapshot before notifying observers and honour disconnection. Never queue a callback for later delivery.
+
+## Replacing a binding
+
+A null or incompatible source throws `std::invalid_argument`. The binding subscribes to the new source before disconnecting the old one. If subscription throws, the old source and subscription remain active. The initial refresh runs after the switch. An exception from that refresh does not roll back the binding.
+
+Keep the component alive and its binding unchanged throughout each refresh, including the initial refresh and any layout or redraw observers it invokes. Defer destruction or rebinding (including raw setters such as `set_pattern()`) until notification returns.
 
 `value_model<T>::set` publishes every assignment without requiring equality comparison. Writes made during notification wait until that publication completes.

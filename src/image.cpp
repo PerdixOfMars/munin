@@ -218,7 +218,6 @@ void image::do_set_model(std::shared_ptr<model_base const> source)
 // ==========================================================================
 void image::content_changed()
 {
-    auto guard = pimpl_->content.lifetime();
     auto const preferred_size = get_preferred_size();
     auto const previous_size =
         std::exchange(pimpl_->previous_size, preferred_size);
@@ -227,7 +226,7 @@ void image::content_changed()
     auto const cleared = visible_rows(*pimpl_->content.snapshot()).empty();
     if (!cleared) add_redraw_region(regions, get_size(), preferred_size);
     if (preferred_size != previous_size) on_preferred_size_changed();
-    if (!guard.expired() && (!cleared || !regions.empty())) on_redraw(regions);
+    if (!cleared || !regions.empty()) on_redraw(regions);
 }
 
 // ==========================================================================

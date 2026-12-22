@@ -77,13 +77,11 @@ void status_bar::do_set_model(std::shared_ptr<model_base const> source)
 // ==========================================================================
 void status_bar::message_changed()
 {
-    auto guard = pimpl_->message_.lifetime();
     // Equal publications also restart the delay from the next draw.
     pimpl_->marquee_start_time_.reset();
     auto const next = get_preferred_size();
     if (std::exchange(pimpl_->previous_size_, next) != next)
         on_preferred_size_changed();
-    if (guard.expired()) return;
     on_redraw({
         {{}, get_size()}
     });

@@ -36,6 +36,11 @@ public:
     /// \brief Bind the primary presentation role to a live source.
     /// Throws std::invalid_argument for a null or incompatible source,
     /// including components without a primary model role.
+    /// If subscription throws, the previous binding remains active.
+    /// The initial refresh runs after the new binding is installed.
+    /// Keep the component alive and its binding unchanged during synchronous
+    /// refresh, including any callbacks it invokes. Nested value updates
+    /// through value_model::set are supported.
     //* =====================================================================
     void set_model(std::shared_ptr<model_base const> source);
 

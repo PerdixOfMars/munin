@@ -23,10 +23,8 @@ struct titled_frame::impl
       : self_(self),
         title_(make_image(title)),
         title_text_(make_constant_model(title), [this] {
-            auto guard = title_text_.lifetime();
             title_->set_content(*title_text_.snapshot());
             // A shorter title exposes beam cells outside the resized image.
-            if (guard.expired()) return;
             auto const size = self_.get_size();
             if (size.width_ > 0 && size.height_ > 0)
                 self_.on_redraw({
