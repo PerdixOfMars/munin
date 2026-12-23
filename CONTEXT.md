@@ -11,6 +11,12 @@ _Avoid_: Widget node, control object
 **Model**:
 A source of current presentation data that multiple Components can observe independently of focus and input dispatch.
 
+**Publication**:
+A coordinated update of a root Model and its Derived Models. Every related value is current before any observer runs. Presentation observers may reconcile local interaction state without issuing application commands or writing back into the Publication.
+
+**Derived Model**:
+A read-only presentation value calculated from a root Model. Equivalent results can suppress view refreshes. Application outcomes remain separate events, even when they repeat.
+
 **Binding**:
 A relationship owned by a Component that keeps one of its presentation roles synchronised with a Model. Replacing a Binding affects only that role on that Component.
 
