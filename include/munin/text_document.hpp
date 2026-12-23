@@ -1,0 +1,53 @@
+#pragma once
+#include "munin/export.hpp"
+#include "munin/model.hpp"
+
+#include <terminalpp/string.hpp>
+
+#include <cstdint>
+
+namespace munin {
+//* =========================================================================
+/// \brief Retained elements and number of discarded elements still to undo.
+//* =========================================================================
+struct text_state
+{
+    terminalpp::string content_;
+    std::size_t excess_ = 0;
+};
+
+//* =========================================================================
+/// \brief Writable single-line text shared independently of editor carets.
+/// Operations run on the host UI context. Nested writes wait for all
+/// observers of the current snapshot before applying to the latest state.
+//* =========================================================================
+class MUNIN_EXPORT text_document : public model<text_state>
+{
+public:
+    using text_index = std::int32_t;
+    ~text_document() override;
+    /// Zero denotes unbounded input.
+    [[nodiscard]] std::size_t limit() const;
+    /// Replace the entire value, recomputing excess even for an equal prefix.
+    void replace(terminalpp::string const &text);
+    /// Empty every bound view without disconnecting any of them.
+    void clear();
+    /// Insert printable elements at a position clamped to the retained text.
+    void insert(text_index position, terminalpp::string const &text);
+    /// Undo one excess element, otherwise remove the preceding element.
+    void backspace(text_index position);
+    /// Erase at the caret unless overflowing or at the end.
+    void erase(text_index position);
+
+protected:
+    explicit text_document(std::size_t limit);
+    /// Install the new snapshot before synchronously notifying observers once.
+    virtual void do_publish(text_state next) = 0;
+
+private:
+    struct impl;
+    std::unique_ptr<impl> pimpl_;
+};
+MUNIN_EXPORT std::shared_ptr<text_document> make_text_document(
+    terminalpp::string const &text = {}, std::size_t limit = 0);
+}  // namespace munin
