@@ -62,8 +62,7 @@ class publication_model final : public detail::publication_value<T>
     struct projection
     {
         virtual ~projection() = default;
-        virtual bool prepare(T const &next) = 0;
-        virtual void install() = 0;
+        virtual std::function<void()> prepare(T const &next) = 0;
         virtual void notify() const = 0;
     };
 
@@ -83,19 +82,16 @@ class publication_model final : public detail::publication_value<T>
         }
 
     private:
-        bool prepare(T const &next) override
+        std::function<void()> prepare(T const &next) override
         {
-            auto candidate = std::invoke(project_, next);
-            pending_.reset();
+            auto &&candidate = std::invoke(project_, next);
             if (std::invoke(equal_, *this->current_, std::as_const(candidate)))
-                return false;
-            pending_ = std::make_shared<U const>(std::move(candidate));
-            return true;
-        }
-
-        void install() override
-        {
-            this->current_ = std::move(pending_);
+                return {};
+            auto snapshot = std::make_shared<U const>(
+                std::forward<decltype(candidate)>(candidate));
+            return [this, snapshot = std::move(snapshot)] {
+                this->current_ = snapshot;
+            };
         }
         void notify() const override
         {
@@ -105,7 +101,6 @@ class publication_model final : public detail::publication_value<T>
         std::shared_ptr<publication_model> root_;
         F project_;
         Equal equal_;
-        std::shared_ptr<U const> pending_;
     };
 
 public:
@@ -122,18 +117,25 @@ public:
     void set(T next)
     {
         auto snapshot = std::make_shared<T const>(std::move(next));
-        std::vector<std::shared_ptr<projection>> changed;
+        // Keep candidates local so a failed preparation releases them all.
+        struct change
+        {
+            std::shared_ptr<projection> target;
+            std::function<void()> install;
+        };
+        std::vector<change> changed;
         std::erase_if(
             projections_, [](auto const &entry) { return entry.expired(); });
         for (auto const &entry : projections_)
         {
             auto value = entry.lock();
-            if (value->prepare(*snapshot)) changed.push_back(std::move(value));
+            if (auto install = value->prepare(*snapshot))
+                changed.push_back({std::move(value), std::move(install)});
         }
         this->current_ = std::move(snapshot);
-        for (auto const &value : changed) value->install();
+        for (auto const &value : changed) value.install();
         this->changed_();
-        for (auto const &value : changed) value->notify();
+        for (auto const &value : changed) value.target->notify();
     }
 
 private:
