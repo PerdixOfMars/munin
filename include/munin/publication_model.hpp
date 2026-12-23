@@ -51,8 +51,37 @@ struct projection_equal
 }  // namespace detail
 
 //* =========================================================================
-/// \brief A root that installs all derived snapshots before notifying views.
+/// \brief Publishes related presentation values from a single snapshot.
 ///
+/// \par
+/// Use a publication_model when several views must agree on the same
+/// application state. Each call to set() installs the new root snapshot and
+/// all changed derived snapshots before notifying the first observer.
+///
+/// \par
+/// For example, derive a room title and a roster from the same list of
+/// occupants. When the title changes, its observers can already read the
+/// updated roster.
+/// \code
+/// struct room_data
+/// {
+///     std::string name;
+///     std::vector<terminalpp::string> occupants;
+/// };
+///
+/// auto room = munin::make_publication_model(room_data{"Hall", {"Alice",
+/// "Bob"}}); auto title = munin::derive(room, [](room_data const &data) {
+///     auto count = std::to_string(data.occupants.size());
+///     return terminalpp::string(data.name + " (" + count + ")");
+/// });
+/// auto roster = munin::derive(room, &room_data::occupants);
+/// auto frame = munin::make_titled_frame_from_model(title);
+/// auto list = munin::make_list_from_model(roster);
+///
+/// room->set({"Hall", {"Alice"}}); // "Hall (1)" and a single row for Alice.
+/// \endcode
+///
+/// \par
 /// Use on a serial UI context. Projections and comparisons must be pure.
 /// Observers may refresh presentation, but must not write back during set().
 //* =========================================================================
