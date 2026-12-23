@@ -58,3 +58,15 @@ TEST(a_text_document, clamps_positions_and_bounds_initial_text)
     doc->insert(-1, "y");
     EXPECT_EQ("yx", terminalpp::to_string(doc->snapshot()->content_));
 }
+TEST(a_text_document, discards_pending_operations_when_an_observer_throws)
+{
+    auto doc = munin::make_text_document();
+    auto connection = doc->observe([&] {
+        doc->clear();
+        throw std::runtime_error("observer failure");
+    });
+    EXPECT_THROW(doc->replace("a"), std::runtime_error);
+    connection.disconnect();
+    doc->insert(1, "b");
+    EXPECT_EQ("ab", terminalpp::to_string(doc->snapshot()->content_));
+}

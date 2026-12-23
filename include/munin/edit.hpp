@@ -4,7 +4,10 @@
 
 #include <terminalpp/string.hpp>
 
+#include <concepts>
+
 namespace munin {
+class text_document;
 
 //* =========================================================================
 /// \brief A component that represents a horizontally-scrolling editable
@@ -25,6 +28,7 @@ protected:
 public:
     /// True until each excess character is undone or the field is cleared.
     [[nodiscard]] bool overflowed() const;
+    /// Detach to a private empty value with the current limit.
     void clear();
     boost::signals2::signal<void()> on_text_changed;
     boost::signals2::signal<void()> on_accept;
@@ -114,6 +118,7 @@ private:
     //* =====================================================================
     [[nodiscard]] nlohmann::json do_to_json() const override;
 
+    friend class edit;
     struct impl;
     std::unique_ptr<impl> pimpl_;
 };
@@ -126,7 +131,26 @@ public:
     /// A zero limit preserves the original unbounded, clipped editor.
     explicit edit(std::size_t limit);
     [[nodiscard]] terminalpp::string get_text() const;
+    /// Replace only this editor's binding with private writable text.
     void set_text(terminalpp::string const &text);
+    /// Adopt a non-null document and its limit. Edits write through.
+    void set_text_document(std::shared_ptr<text_document> document);
+};
+/// Create an editor following a writable document.
+MUNIN_EXPORT std::shared_ptr<edit> make_edit_from_document(
+    std::shared_ptr<text_document> document);
+/// Bind a writable document while preserving the concrete editor type.
+struct with_text_document
+{
+    template <typename Editor>
+        requires std::derived_from<Editor, edit>
+    friend std::shared_ptr<Editor> operator|(
+        std::shared_ptr<Editor> const &field, with_text_document const &binding)
+    {
+        field->set_text_document(binding.document_);
+        return field;
+    }
+    std::shared_ptr<text_document> document_;
 };
 class MUNIN_EXPORT password_edit final : public line_edit
 {

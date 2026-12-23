@@ -197,6 +197,7 @@ target_sources(munin
         src/scroll_frame.cpp
         src/solid_frame.cpp
         src/status_bar.cpp
+        src/text_change.hpp
         src/text_document.cpp
         src/text_area.cpp
         src/titled_frame.cpp

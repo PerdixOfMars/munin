@@ -7,6 +7,9 @@
 #include <cstdint>
 
 namespace munin {
+namespace detail {
+struct text_change;
+}
 //* =========================================================================
 /// \brief Retained elements and number of discarded elements still to undo.
 //* =========================================================================
@@ -45,6 +48,10 @@ protected:
     virtual void do_publish(text_state next) = 0;
 
 private:
+    friend class line_edit;
+    bool commit(detail::text_change &change);
+    void apply(detail::text_change change);
+    [[nodiscard]] detail::text_change const *current_change() const;
     struct impl;
     std::unique_ptr<impl> pimpl_;
 };
