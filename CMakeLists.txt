@@ -141,6 +141,7 @@ target_sources(munin
         include/munin/layout.hpp
         include/munin/list.hpp
         include/munin/model.hpp
+        include/munin/publication_model.hpp
         include/munin/mouse_event.hpp
         include/munin/null_layout.hpp
         include/munin/padding_layout.hpp
@@ -359,6 +360,7 @@ target_sources(munin_tester
         test/src/list/list_model_test.cpp
         test/src/list/list_test.cpp
         test/src/model/model_test.cpp
+        test/src/model/publication_model_test.cpp
         test/src/null_layout/null_layout_test.cpp
         test/src/padding_layout/padding_layout_test.cpp
         test/src/render_surface/render_surface_capabilities_test.cpp
