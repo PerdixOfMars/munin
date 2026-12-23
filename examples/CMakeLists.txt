@@ -1,3 +1,7 @@
+add_subdirectory(brush_model)
 add_subdirectory(chess)
 add_subdirectory(hello_console)
 add_subdirectory(paint)
+add_subdirectory(passive_models)
+add_subdirectory(button_models)
+add_subdirectory(list_models)
