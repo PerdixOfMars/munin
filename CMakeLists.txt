@@ -125,6 +125,7 @@ target_sources(munin
         include/munin/button.hpp
         include/munin/component.hpp
         include/munin/composite_component.hpp
+        include/munin/bounded_range.hpp
         include/munin/constant_model.hpp
         include/munin/container.hpp
         include/munin/edit.hpp
@@ -166,6 +167,7 @@ target_sources(munin
         include/munin/detail/adaptive_fill.hpp
         include/munin/detail/algorithm.hpp
         include/munin/detail/json_adaptors.hpp
+        include/munin/detail/slider.hpp
         include/munin/detail/model_binding.hpp
     
         src/aligned_layout.cpp
@@ -184,6 +186,7 @@ target_sources(munin
         src/frame.cpp
         src/framed_component.cpp
         src/grid_layout.cpp
+        src/bounded_range.cpp
         src/horizontal_scrollbar.cpp
         src/horizontal_strip_layout.cpp
         src/wrapped_text.cpp
@@ -353,6 +356,7 @@ target_sources(munin_tester
         test/src/grid_layout/grid_layout_test.cpp
         test/src/horizontal_strip_layout/horizontal_strip_layout_test.cpp
         test/src/horizontal_scrollbar/horizontal_scrollbar_json_test.cpp
+        test/src/horizontal_scrollbar/range_test.cpp
         test/src/horizontal_scrollbar/horizontal_scrollbar_test.cpp
         test/src/image/image_json_test.cpp
         test/src/wrapped_text_test.cpp
@@ -363,6 +367,7 @@ target_sources(munin_tester
         test/src/list/list_json_test.cpp
         test/src/list/list_model_test.cpp
         test/src/list/list_test.cpp
+        test/src/model/bounded_range_test.cpp
         test/src/model/model_test.cpp
         test/src/model/text_document_test.cpp
         test/src/model/publication_model_test.cpp
@@ -371,6 +376,7 @@ target_sources(munin_tester
         test/src/render_surface/render_surface_capabilities_test.cpp
         test/src/render_surface/render_surface_test.cpp
         test/src/scroll_frame/scroll_frame_test.cpp
+        test/src/scroll_pane/range_test.cpp
         test/src/scroll_pane/scroll_pane_test.cpp
         test/src/solid_frame/solid_frame_json_test.cpp
         test/src/solid_frame/solid_frame_test.cpp
@@ -390,9 +396,11 @@ target_sources(munin_tester
         test/src/toggle_button/toggle_button_test.cpp
         test/src/toggle_button/toggle_button_json_test.cpp
         test/src/vertical_scrollbar/vertical_scrollbar_json_test.cpp
+        test/src/vertical_scrollbar/range_test.cpp
         test/src/vertical_scrollbar/vertical_scrollbar_test.cpp
         test/src/vertical_strip_layout/vertical_strip_layout_test.cpp
         test/src/viewport/viewport_test.hpp
+        test/src/viewport/range_test.cpp
         test/src/viewport/viewport_test.cpp
         test/src/viewport/viewport_resize_strategy_test.cpp
         test/src/viewport/viewport_cursor_test.cpp
