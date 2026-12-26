@@ -60,11 +60,14 @@ _Avoid_: Flat global focus flag, single-node-only focus model
 The innermost focused **Component** at the end of the current **Focus Path**.
 _Avoid_: Whole focus path, arbitrary highlighted ancestor
 
+**Text Document**:
+Editable single-line text shared independently of editor focus, caret and scrolling. A bounded document owns its input limit and counts excess input until corrected or replaced.
+
 **Single-line editor**:
-A focusable **Component** that owns text editing, the caret and cursor position. A positive input limit enables horizontal scrolling. Input beyond that limit puts the editor in overflow until the excess has been undone or the field cleared. The application decides how to respond to acceptance and overflow.
+A focusable **Component** that owns its caret, cursor position and horizontal scrolling. An ordinary editor starts with a private **Text Document** and may bind a shared one. A positive input limit enables horizontal scrolling. Input beyond that limit puts the editor in overflow until the excess has been undone or the field cleared. The application decides how to respond to acceptance and overflow.
 
 **Password editor**:
-A **Single-line editor** whose drawing and **Introspection JSON** expose masks and editing metadata. The application can take the secret through a dedicated operation that clears the editor on success. An overflowing password cannot be taken as a truncated value.
+A **Single-line editor** whose drawing and **Introspection JSON** expose masks and editing metadata. The application can take the secret through a dedicated operation that clears the editor on success. Its secret stays outside shareable Models. An overflowing password cannot be taken as a truncated value.
 
 ## Relationships
 

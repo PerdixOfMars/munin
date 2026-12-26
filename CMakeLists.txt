@@ -150,6 +150,7 @@ target_sources(munin
         include/munin/scroll_frame.hpp
         include/munin/solid_frame.hpp
         include/munin/status_bar.hpp
+        include/munin/text_document.hpp
         include/munin/text_area.hpp
         include/munin/titled_frame.hpp
         include/munin/toggle_button.hpp
@@ -196,6 +197,8 @@ target_sources(munin
         src/scroll_frame.cpp
         src/solid_frame.cpp
         src/status_bar.cpp
+        src/text_change.hpp
+        src/text_document.cpp
         src/text_area.cpp
         src/titled_frame.cpp
         src/toggle_button.cpp
@@ -335,6 +338,7 @@ target_sources(munin_tester
         test/src/container/container_layout_test.cpp
         test/src/edit/edit_json_test.cpp
         test/src/edit/edit_test.cpp
+        test/src/edit/edit_model_test.cpp
         test/src/edit/edit_mouse_test.cpp
         test/src/edit/edit_with_content_test.cpp
         test/src/filled_box/new_filled_box_test.cpp
@@ -360,6 +364,7 @@ target_sources(munin_tester
         test/src/list/list_model_test.cpp
         test/src/list/list_test.cpp
         test/src/model/model_test.cpp
+        test/src/model/text_document_test.cpp
         test/src/model/publication_model_test.cpp
         test/src/null_layout/null_layout_test.cpp
         test/src/padding_layout/padding_layout_test.cpp

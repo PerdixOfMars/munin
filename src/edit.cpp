@@ -1,14 +1,14 @@
 #include "munin/edit.hpp"
 
+#include "text_change.hpp"
 #include "munin/render_surface.hpp"
 
-#include <boost/range/adaptor/filtered.hpp>
+#include <boost/signals2/connection.hpp>
 #include <terminalpp/algorithm/for_each_in_region.hpp>
 #include <terminalpp/mouse.hpp>
 #include <terminalpp/virtual_key.hpp>
 
 #include <algorithm>
-#include <iterator>
 #include <memory>
 #include <utility>
 
@@ -25,14 +25,48 @@ struct line_edit::impl
     impl(line_edit &self, std::size_t limit, bool secret)
       : self_(self), limit_(limit), secret_(secret)
     {
+        if (!secret_) document_ = make_text_document({}, limit);
+    }
+
+    void bind(std::shared_ptr<text_document> document)
+    {
+        if (!document)
+            throw std::invalid_argument("Cannot bind a null text document");
+        auto token = std::make_shared<detail::edit_origin>();
+        auto next =
+            document->observe([this] { refresh(document_->current_change()); });
+        connection_ = std::move(next);
+        document_ = std::move(document);
+        origin_ = std::move(token);
+        limit_ = document_->limit();
+    }
+
+    void set_document(std::shared_ptr<text_document> document)
+    {
+        auto previous = document_->snapshot();
+        auto limit = limit_;
+        bind(std::move(document));
+        auto current = document_->snapshot();
+        if (previous->content_ != current->content_
+            || previous->excess_ != current->excess_)
+            replaced();
+        else if (limit != limit_)
+            update_cursor_position();
+    }
+
+    bool overflowed() const
+    {
+        return secret_ ? secret_text_.excess_ != 0
+                       : document_->snapshot()->excess_ != 0;
     }
 
     // ======================================================================
     // GET_CONTENT
     // ======================================================================
-    [[nodiscard]] terminalpp::string const &get_content() const
+    [[nodiscard]] terminalpp::string get_content() const
     {
-        return content_;
+        return secret_ ? secret_text_.content_
+                       : document_->snapshot()->content_;
     }
 
     // ======================================================================
@@ -40,7 +74,9 @@ struct line_edit::impl
     // ======================================================================
     [[nodiscard]] line_edit::text_index get_length() const
     {
-        return static_cast<line_edit::text_index>(content_.size());
+        return static_cast<line_edit::text_index>(
+            secret_ ? secret_text_.content_.size()
+                    : document_->snapshot()->content_.size());
     }
 
     // ======================================================================
@@ -95,65 +131,70 @@ struct line_edit::impl
     // ======================================================================
     void set_text(terminalpp::string const &text)
     {
-        auto const old_caret_position = caret_position_;
-
-        auto count = limit_ ? std::min(limit_, text.size()) : text.size();
-        excess_ = text.size() - count;
-        content_ = terminalpp::string(text.begin(), text.begin() + count);
-
-        auto const new_caret_position = std::min(
-            old_caret_position, static_cast<text_index>(content_.size()));
-
-        set_caret_position(new_caret_position);
-
+        if (secret_)
+            detail::text_change{detail::text_change::replace, 0, text}.apply(
+                secret_text_, limit_);
+        else
+        {
+            auto next = make_text_document(text, limit_);
+            connection_.disconnect();
+            origin_.reset();
+            document_ = std::move(next);
+        }
+        replaced();
+    }
+    void replaced()
+    {
+        set_caret_position(caret_position_);
         self_.on_preferred_size_changed();
         self_.on_text_changed();
-
         self_.on_redraw({
-            {{0, 0}, self_.get_size()}
+            {{}, self_.get_size()}
         });
     }
 
-    // ======================================================================
-    // INSERT_TEXT
-    // ======================================================================
     void insert_text(terminalpp::string const &text)
     {
-        using std::begin;
-        using std::end;
-
-        auto const &is_visible_in_edits = [&](auto const &element) {
-            auto const &is_control_element = [](auto const &control_element) {
-                return control_element.glyph_.character_
-                    <= terminalpp::detail::ascii::esc;
-            };
-
-            return is_printable(element.glyph_) && !is_control_element(element);
-        };
-
-        auto const insertable_text =
-            text | boost::adaptors::filtered(is_visible_in_edits);
-
-        auto first = begin(insertable_text);
-        auto last = end(insertable_text);
-        if (first == last) return;
-        if (limit_)
-        {
-            auto available = limit_ - content_.size();
-            auto count = static_cast<std::size_t>(std::distance(first, last));
-            if (count > available)
-            {
-                excess_ += count - available;
-                last = std::next(first, static_cast<std::ptrdiff_t>(available));
-            }
-        }
-        auto old_length = get_length();
-        content_.insert(content_.begin() + caret_position_, first, last);
-        set_caret_position(caret_position_ + (get_length() - old_length));
-        changed();
+        apply({detail::text_change::insert, caret_position_, text});
     }
-    void changed()
+    void apply(detail::text_change change)
     {
+        if (!secret_ && !origin_)
+        {
+            // Private documents have no other observers. Finish the commit
+            // before calling legacy handlers so their nested edits remain
+            // synchronous.
+            if (document_->commit(change)) refresh(&change);
+            return;
+        }
+        if (!secret_)
+        {
+            // A legacy callback may detach the editor during publication.
+            auto document = document_;
+            change.origin_ = origin_;
+            document->apply(std::move(change));
+            return;
+        }
+        auto const length = get_length();
+        auto const excess = secret_text_.excess_;
+        change.apply(secret_text_, limit_);
+        if (length != get_length() || excess != secret_text_.excess_)
+            refresh(&change);
+    }
+    void refresh(detail::text_change const *change)
+    {
+        if (change && change->undo_excess_)
+        {
+            self_.on_text_changed();
+            return;
+        }
+        if (change && change->origin_ == origin_
+            && change->action_ != detail::text_change::erase)
+            set_caret_position(change->position_);
+        else if (
+            !change || change->action_ != detail::text_change::erase
+            || caret_position_ > get_length())
+            set_caret_position(caret_position_);
         self_.on_preferred_size_changed();
         self_.on_redraw({
             {{}, self_.get_size()}
@@ -171,7 +212,7 @@ struct line_edit::impl
             self_.on_accept();
             return;
         }
-        if (excess_ && vk.key != terminalpp::vk::bs
+        if (overflowed() && vk.key != terminalpp::vk::bs
             && vk.key != terminalpp::vk::del
             && static_cast<unsigned>(vk.key) > 127)
             return;
@@ -179,12 +220,7 @@ struct line_edit::impl
             && std::holds_alternative<terminalpp::control_sequence>(
                 vk.sequence))
         {
-            if (!excess_ && caret_position_ < get_length())
-            {
-                auto at = content_.begin() + caret_position_;
-                content_.erase(at, at + 1);
-                changed();
-            }
+            apply({detail::text_change::erase, caret_position_});
             return;
         }
         switch (vk.key)
@@ -270,19 +306,7 @@ private:
     // ======================================================================
     void handle_backspace()
     {
-        if (excess_)
-        {
-            --excess_;
-            self_.on_text_changed();
-            return;
-        }
-        if (caret_position_)
-        {
-            auto at = content_.begin() + caret_position_ - 1;
-            content_.erase(at, at + 1);
-            set_caret_position(caret_position_ - 1);
-            changed();
-        }
+        apply({detail::text_change::backspace, caret_position_});
     }
     // HANDLE_TEXT
     // ======================================================================
@@ -298,9 +322,12 @@ private:
     line_edit &self_;
     std::size_t limit_;
     bool secret_;
-    std::size_t excess_ = 0;
+    text_state secret_text_;
+    std::shared_ptr<text_document> document_;
+    std::shared_ptr<detail::edit_origin const> origin_;
+    boost::signals2::scoped_connection connection_;
     text_index offset_ = 0;
-    terminalpp::string content_;
+
     line_edit::text_index caret_position_ = 0;
     terminalpp::point cursor_position_{0, 0};
 };
@@ -415,18 +442,22 @@ void line_edit::do_set_cursor_position(terminalpp::point const &position)
 void line_edit::do_draw(
     render_surface &surface, terminalpp::rectangle const &region) const
 {
+    auto snapshot = pimpl_->secret_ ? nullptr : pimpl_->document_->snapshot();
+    auto const length = snapshot
+                          ? static_cast<text_index>(snapshot->content_.size())
+                          : get_length();
     terminalpp::for_each_in_region(
         surface,
         region,
-        [this, size = get_size()](
+        [this, &snapshot, length, size = get_size()](
             terminalpp::element &elem,
             terminalpp::coordinate_type column,  // NOLINT
             terminalpp::coordinate_type row) {
-            if (column + pimpl_->offset_ < get_length())
+            if (column + pimpl_->offset_ < length)
             {
                 elem = pimpl_->secret_
                          ? terminalpp::element{'*'}
-                         : pimpl_->get_content()[column + pimpl_->offset_];
+                         : snapshot->content_[column + pimpl_->offset_];
             }
             else if (column < size.width_)
             {
@@ -478,7 +509,7 @@ std::shared_ptr<edit> make_edit()
 
 bool line_edit::overflowed() const
 {
-    return pimpl_->excess_ != 0;
+    return pimpl_->overflowed();
 }
 void line_edit::clear()
 {
@@ -497,6 +528,15 @@ terminalpp::string edit::get_text() const
 void edit::set_text(terminalpp::string const &text)
 {
     replace_text(text);
+}
+void edit::set_text_document(std::shared_ptr<text_document> document)
+{
+    pimpl_->set_document(std::move(document));
+}
+std::shared_ptr<edit> make_edit_from_document(
+    std::shared_ptr<text_document> document)
+{
+    return make_edit() | with_text_document(std::move(document));
 }
 password_edit::password_edit(std::size_t limit) : line_edit(limit, true)
 {
