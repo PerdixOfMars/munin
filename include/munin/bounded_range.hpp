@@ -39,4 +39,17 @@ private:
 /// Create an independent range with a clamped initial position.
 [[nodiscard]] MUNIN_EXPORT std::shared_ptr<bounded_range> make_bounded_range(
     range_state initial = {});
+
+/// Bind a scrollbar without changing its concrete type.
+struct with_range
+{
+    template <class Bar>
+    friend std::shared_ptr<Bar> operator|(
+        std::shared_ptr<Bar> const &bar, with_range const &binding)
+    {
+        bar->set_range(binding.range_);
+        return bar;
+    }
+    std::shared_ptr<bounded_range> range_;
+};
 }  // namespace munin

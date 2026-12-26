@@ -1,4 +1,6 @@
+#pragma once
 #include "munin/basic_component.hpp"
+#include "munin/bounded_range.hpp"
 
 #include <terminalpp/element.hpp>
 
@@ -12,6 +14,9 @@ namespace munin {
 class MUNIN_EXPORT vertical_scrollbar : public basic_component
 {
 public:
+    /// Observe a range immediately. Legacy slider setters detach this binding.
+    void set_range(std::shared_ptr<bounded_range> range);
+
     //* =====================================================================
     /// \brief Constructor
     //* =====================================================================
@@ -125,4 +130,7 @@ private:
 MUNIN_EXPORT
 std::shared_ptr<vertical_scrollbar> make_vertical_scrollbar();
 
+/// Create a scrollbar following a shared range.
+MUNIN_EXPORT std::shared_ptr<vertical_scrollbar>
+make_vertical_scrollbar_with_range(std::shared_ptr<bounded_range> range);
 }  // namespace munin

@@ -167,6 +167,7 @@ target_sources(munin
         include/munin/detail/adaptive_fill.hpp
         include/munin/detail/algorithm.hpp
         include/munin/detail/json_adaptors.hpp
+        include/munin/detail/slider.hpp
         include/munin/detail/model_binding.hpp
     
         src/aligned_layout.cpp
@@ -355,6 +356,7 @@ target_sources(munin_tester
         test/src/grid_layout/grid_layout_test.cpp
         test/src/horizontal_strip_layout/horizontal_strip_layout_test.cpp
         test/src/horizontal_scrollbar/horizontal_scrollbar_json_test.cpp
+        test/src/horizontal_scrollbar/range_test.cpp
         test/src/horizontal_scrollbar/horizontal_scrollbar_test.cpp
         test/src/image/image_json_test.cpp
         test/src/wrapped_text_test.cpp
@@ -393,6 +395,7 @@ target_sources(munin_tester
         test/src/toggle_button/toggle_button_test.cpp
         test/src/toggle_button/toggle_button_json_test.cpp
         test/src/vertical_scrollbar/vertical_scrollbar_json_test.cpp
+        test/src/vertical_scrollbar/range_test.cpp
         test/src/vertical_scrollbar/vertical_scrollbar_test.cpp
         test/src/vertical_strip_layout/vertical_strip_layout_test.cpp
         test/src/viewport/viewport_test.hpp
