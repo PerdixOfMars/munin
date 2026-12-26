@@ -226,6 +226,7 @@ void scroll_frame::set_horizontal_range(std::shared_ptr<bounded_range> range)
 {
     pimpl_->horizontal_scrollbar_->set_range(std::move(range));
 }
+
 void scroll_frame::set_vertical_range(std::shared_ptr<bounded_range> range)
 {
     pimpl_->vertical_scrollbar_->set_range(std::move(range));

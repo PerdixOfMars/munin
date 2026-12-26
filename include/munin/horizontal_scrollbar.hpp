@@ -30,13 +30,8 @@ public:
     //* =====================================================================
     /// \brief Sets the slider position.
     ///
-    /// x_position and width relate the the bounds of the viewport that this
-    /// scrollbar is showing.  For example, if a viewport has size 20, and
-    /// the underlying component is size 50, then the width of the slider
-    /// would be (50 - 20) = 30, which corresponds to the number of possible
-    /// places for the viewport to be based.  x_position thus relates to the
-    /// where the viewport is based.
-    ///
+    /// width is the inclusive maximum offset. For example, a viewport
+    /// showing 20 cells out of 50 has offsets from 0 to 30.
     /// If width is zero, then that indicates that the entire underlying
     /// component is in view, and therefore no slider is shown.
     //* =====================================================================

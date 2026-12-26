@@ -101,6 +101,7 @@ std::shared_ptr<bounded_range> scroll_pane::get_horizontal_range() const
 {
     return pimpl_->viewport_->get_horizontal_range();
 }
+
 void scroll_pane::set_horizontal_range(std::shared_ptr<bounded_range> range)
 {
     pimpl_->viewport_->set_horizontal_range(range);
@@ -110,6 +111,7 @@ std::shared_ptr<bounded_range> scroll_pane::get_vertical_range() const
 {
     return pimpl_->viewport_->get_vertical_range();
 }
+
 void scroll_pane::set_vertical_range(std::shared_ptr<bounded_range> range)
 {
     pimpl_->viewport_->set_vertical_range(range);

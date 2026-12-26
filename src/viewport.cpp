@@ -221,15 +221,19 @@ struct viewport::impl
     }
 
     // ======================================================================
-    // UPDATE_ANCHOR_POSITION
+    // AXIS_BINDING
     // ======================================================================
     struct axis_binding
     {
         std::shared_ptr<bounded_range> range;
         boost::signals2::scoped_connection connection;
+        // Explicit scrolling survives layout until the next cursor move.
         bool manual = false;
 
-        range_state geometry(int extent, int span, int cursor) const
+        range_state geometry(
+            terminalpp::coordinate_type extent,
+            terminalpp::coordinate_type span,
+            terminalpp::coordinate_type cursor) const
         {
             auto offset = range->snapshot()->offset;
             if (!manual && span > 0)
@@ -649,6 +653,7 @@ std::shared_ptr<bounded_range> viewport::get_horizontal_range() const
 {
     return pimpl_->horizontal_.range;
 }
+
 void viewport::set_horizontal_range(std::shared_ptr<bounded_range> range)
 {
     pimpl_->bind(pimpl_->horizontal_, std::move(range));
@@ -657,6 +662,7 @@ std::shared_ptr<bounded_range> viewport::get_vertical_range() const
 {
     return pimpl_->vertical_.range;
 }
+
 void viewport::set_vertical_range(std::shared_ptr<bounded_range> range)
 {
     pimpl_->bind(pimpl_->vertical_, std::move(range));

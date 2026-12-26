@@ -35,10 +35,12 @@ struct horizontal_scrollbar::impl
         // Legacy callers supply a maximum, with no visible span.
         range_.bind(make_constant_model(range_state{width, 0, x_position}));
     }
+
     void set_range(std::shared_ptr<bounded_range> range)
     {
         range_.bind(std::move(range));
     }
+
     void refresh()
     {
         calculate_slider_position(self_.get_size().width_);

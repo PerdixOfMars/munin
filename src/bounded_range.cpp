@@ -3,6 +3,7 @@
 #include <boost/signals2/signal.hpp>
 
 #include <algorithm>
+
 namespace munin {
 namespace {
 class local_range final : public bounded_range
@@ -28,10 +29,12 @@ class local_range final : public bounded_range
     }
 };
 }  // namespace
+
 terminalpp::coordinate_type range_state::maximum_offset() const
 {
     return std::max(0, extent - visible_span);
 }
+
 bool bounded_range::install(range_state state)
 {
     if (state.extent < 0 || state.visible_span < 0)
@@ -43,10 +46,12 @@ bool bounded_range::install(range_state state)
     do_install(std::make_shared<range_state const>(state));
     return true;
 }
+
 void bounded_range::set(range_state state)
 {
     if (install(state)) do_notify();
 }
+
 void bounded_range::set_offset(terminalpp::coordinate_type offset)
 {
     auto next = *snapshot();

@@ -16,6 +16,9 @@ struct MUNIN_EXPORT range_state
 };
 
 /// Writable scrolling geometry on the serial UI context.
+/// Give each viewport axis its own range. The viewport supplies the extent
+/// and visible span. Other writers use set_offset() to scroll that view.
+/// A zero visible span forces the offset to zero.
 /// Observers read the installed state and must not write back during delivery.
 class MUNIN_EXPORT bounded_range : public model<range_state>
 {
@@ -29,6 +32,7 @@ protected:
     /// Install without notifying. The viewport installs both axes before
     /// delivery.
     virtual void do_install(snapshot_type state) = 0;
+    /// Notify subscribers synchronously after installation.
     virtual void do_notify() = 0;
 
 private:
@@ -52,6 +56,7 @@ struct with_range
     }
     std::shared_ptr<bounded_range> range_;
 };
+
 /// Bind the horizontal axis of a viewport, pane or frame.
 struct with_horizontal_range
 {
@@ -64,6 +69,7 @@ struct with_horizontal_range
     }
     std::shared_ptr<bounded_range> range_;
 };
+
 /// Bind the vertical axis of a viewport, pane or frame.
 struct with_vertical_range
 {
