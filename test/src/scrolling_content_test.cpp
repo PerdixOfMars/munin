@@ -28,6 +28,7 @@ void press(munin::component &view, terminalpp::vk key)
     munin::event_context context;
     view.event(terminalpp::virtual_key{key}, context);
 }
+
 TEST(live_readers, keep_independent_passages_while_typing)
 {
     auto source = munin::make_model(paragraphs{"abcdefgh"});
@@ -47,11 +48,13 @@ TEST(live_readers, keep_independent_passages_while_typing)
     ASSERT_FALSE(b->scrollable());
     ASSERT_FALSE(a->has_focus());
     ASSERT_EQ(b->get_size(), (terminalpp::extent{4, 2}));
+    ASSERT_TRUE(edit->has_focus());
     auto caret = edit->get_caret_position();
     std::vector<bool> narrow, wide;
     a->on_scrollable_changed.connect([&](bool v) { narrow.push_back(v); });
     b->on_scrollable_changed.connect([&](bool v) { wide.push_back(v); });
     source->set({"abcdefgh", "ijkl"});
+    ASSERT_TRUE(edit->has_focus());
     check(*a, {"cd"_ts});
     check(*b, {"abcd"_ts, "efgh"_ts});
     source->set({"x"});
@@ -61,8 +64,9 @@ TEST(live_readers, keep_independent_passages_while_typing)
     EXPECT_EQ(wide, (std::vector<bool>{true, false}));
     EXPECT_TRUE(edit->has_focus());
     EXPECT_EQ(edit->get_caret_position(), caret);
-    EXPECT_EQ(edit->get_length(), 5);
+    EXPECT_EQ(edit->get_text(), "draft"_ts);
 }
+
 TEST(live_paragraphs, synchronise_immediately)
 {
     munin::wrapped_text reader;
@@ -70,8 +74,7 @@ TEST(live_paragraphs, synchronise_immediately)
     reader.set_model(munin::make_model(paragraphs{"ab"}));
     check(reader, {"ab"_ts});
 }
-}  // namespace
-namespace {
+
 TEST(live_paragraphs, distinguish_append_from_replacement_and_equal_detachment)
 {
     auto source = munin::make_model(paragraphs{"abcdef"});
@@ -103,6 +106,7 @@ TEST(live_paragraphs, distinguish_append_from_replacement_and_equal_detachment)
     reader->set_content({"1234", "5"});
     check(*reader, {"12"_ts});
 }
+
 TEST(live_rows, preserve_the_record_when_an_append_changes_column_widths)
 {
     auto source = munin::make_model(
@@ -133,8 +137,7 @@ TEST(live_rows, preserve_the_record_when_an_append_changes_column_widths)
     source->set({});
     EXPECT_TRUE(t->scrollable());
 }
-}  // namespace
-namespace {
+
 TEST(a_reader_range, moves_the_anchor_and_preserves_it_through_fit)
 {
     munin::wrapped_text reader;
@@ -162,6 +165,7 @@ TEST(a_reader_range, moves_the_anchor_and_preserves_it_through_fit)
     reader.set_size({2, 1});
     check(reader, {"ab"_ts});
 }
+
 TEST(a_reader_range, excludes_the_heading_and_tracks_keyboard_navigation)
 {
     munin::table t{"A", "B"};
@@ -181,8 +185,7 @@ TEST(a_reader_range, excludes_the_heading_and_tracks_keyboard_navigation)
     t.set_rows({});
     EXPECT_EQ(*range->snapshot(), (munin::range_state{0, 2, 0}));
 }
-}  // namespace
-namespace {
+
 TEST(live_rows, update_unfocused_tables_and_clear_only_invalid_cells)
 {
     auto source = munin::make_model(
@@ -239,6 +242,7 @@ TEST(live_rows, update_unfocused_tables_and_clear_only_invalid_cells)
     small->set_focus();
     EXPECT_FALSE(small->has_focus());
 }
+
 TEST(
     live_paragraphs,
     rebind_to_longer_content_resets_and_shrinking_erases_old_cells)
@@ -274,6 +278,7 @@ TEST(
     });
     assert_similar_canvas_block({"x "_ts, "  "_ts}, canvas);
 }
+
 TEST(a_reader_subclass, retains_legacy_extension_points)
 {
     class reader final : public munin::scrolling_lines
