@@ -31,6 +31,8 @@ struct viewport::impl
         resize_strategy_(std::move(strategy)),
         tracked_component_(std::move(tracked_component))
     {
+        subscribe(horizontal_, make_bounded_range());
+        subscribe(vertical_, make_bounded_range());
         tracked_component_->on_preferred_size_changed.connect(
             [this] { on_tracked_component_preferred_size_changed(); });
         tracked_component_->on_cursor_state_changed.connect(
@@ -105,7 +107,7 @@ struct viewport::impl
     // ======================================================================
     [[nodiscard]] auto get_cursor_state() const
     {
-        return tracked_component_->get_cursor_state();
+        return !cursor_clipped_ && tracked_component_->get_cursor_state();
     }
 
     // ======================================================================
@@ -174,9 +176,10 @@ struct viewport::impl
 
             return tracked_component_->event(translated_event, ctx);
         }
-        else if (auto const *keypress_event =
-                     std::any_cast<terminalpp::virtual_key>(&ev);
-                 keypress_event)
+        else if (
+            auto const *keypress_event =
+                std::any_cast<terminalpp::virtual_key>(&ev);
+            keypress_event)
         {
             if (keypress_event->key == terminalpp::vk::pgup)
             {
@@ -220,89 +223,114 @@ struct viewport::impl
     // ======================================================================
     // UPDATE_ANCHOR_POSITION
     // ======================================================================
+    struct axis_binding
+    {
+        std::shared_ptr<bounded_range> range;
+        boost::signals2::scoped_connection connection;
+        bool manual = false;
+
+        range_state geometry(int extent, int span, int cursor) const
+        {
+            auto offset = range->snapshot()->offset;
+            if (!manual && span > 0)
+                offset = std::clamp(offset, cursor - span + 1, cursor);
+            return {extent, span, offset};
+        }
+    };
+    axis_binding horizontal_;
+    axis_binding vertical_;
+
+    void subscribe(axis_binding &axis, std::shared_ptr<bounded_range> range)
+    {
+        auto next = range->observe([this, &axis] {
+            if (publishing_) return;
+            axis.manual = true;
+            refresh();
+        });
+        axis.connection = std::move(next);
+        axis.range = std::move(range);
+    }
+
+    void bind(axis_binding &axis, std::shared_ptr<bounded_range> range)
+    {
+        auto const &other = &axis == &horizontal_ ? vertical_ : horizontal_;
+        if (!range || range == other.range)
+            throw std::invalid_argument(
+                "Each viewport axis needs a distinct range");
+        subscribe(axis, std::move(range));
+        axis.manual = true;
+        if (allocated_)
+            update_anchor_position();
+        else
+            refresh();
+    }
+
     void update_anchor_position()
     {
-        auto const tracked_cursor_position =
-            tracked_component_->get_cursor_position();
-        auto const old_anchor_bounds = anchor_bounds_;
-        auto const tracked_component_size = tracked_component_->get_size();
-        auto const viewport_size = self_.get_size();
+        allocated_ = true;
+        auto const cursor = tracked_component_->get_cursor_position();
+        auto const content = tracked_component_->get_size();
+        auto const size = self_.get_size();
+        assert(
+            content.width_ >= size.width_ && content.height_ >= size.height_);
+        // Publish only after both axes and the local projection agree.
+        auto x = horizontal_.range;
+        auto y = vertical_.range;
+        bool const changed_x = x->install(
+            horizontal_.geometry(content.width_, size.width_, cursor.x_));
+        bool const changed_y = y->install(
+            vertical_.geometry(content.height_, size.height_, cursor.y_));
+        refresh();
+        publishing_ = true;
+        BOOST_SCOPE_EXIT_ALL(this)
+        {
+            publishing_ = false;
+        };
+        if (changed_x) x->do_notify();
+        if (changed_y) y->do_notify();
+    }
 
-        // Because size changes first match up the size of the tracked
-        // component with the size of the viewport, it must be the case that
-        // the tracked component's size is at least as large as the viewport
-        // itself.
-        assert(tracked_component_size.width_ >= viewport_size.width_);
-        assert(tracked_component_size.height_ >= viewport_size.height_);
-
-        // If the viewport has changed its size, look to see if the tracked
-        // component is contained entirely in the viewport.  If not, then
-        // adjust the anchor appropriately.
-        anchor_bounds_.size_ = {
-            tracked_component_size.width_ - viewport_size.width_,
-            tracked_component_size.height_ - viewport_size.height_};
-
-        anchor_bounds_.origin_ = {
-            std::min(anchor_bounds_.origin_.x_, anchor_bounds_.size_.width_),
-            std::min(anchor_bounds_.origin_.y_, anchor_bounds_.size_.height_)};
-
-        // Check to see if the tracked cursor has scrolled off any of the
-        // edges of the viewport.  If so, then the anchor position must change
-        // just enough to keep the cursor within the visual area.
-        anchor_bounds_.origin_ = {
-            viewport_size.width_ == 0
-                ? 0
-                : std::clamp(
-                      anchor_bounds_.origin_.x_,
-                      tracked_cursor_position.x_ - viewport_size.width_ + 1,
-                      tracked_cursor_position.x_),
-            viewport_size.height_ == 0
-                ? 0
-                : std::clamp(
-                      anchor_bounds_.origin_.y_,
-                      tracked_cursor_position.y_ - viewport_size.height_ + 1,
-                      tracked_cursor_position.y_)};
-
-        anchor_bounds_.origin_ = {
-            std::min(anchor_bounds_.origin_.x_, anchor_bounds_.size_.width_),
-            std::min(anchor_bounds_.origin_.y_, anchor_bounds_.size_.height_)};
-
-        if (old_anchor_bounds != anchor_bounds_)
+    void refresh()
+    {
+        auto const x = horizontal_.range->snapshot();
+        auto const y = vertical_.range->snapshot();
+        auto const old_anchor = anchor_bounds_;
+        auto const old_cursor = cursor_position_;
+        auto const was_clipped = cursor_clipped_;
+        anchor_bounds_ = {
+            {x->offset,           y->offset          },
+            {x->maximum_offset(), y->maximum_offset()}
+        };
+        cursor_position_ =
+            tracked_component_->get_cursor_position() - anchor_bounds_.origin_;
+        cursor_clipped_ = (horizontal_.manual
+                           && (cursor_position_.x_ < 0
+                               || cursor_position_.x_ >= x->visible_span))
+                       || (vertical_.manual
+                           && (cursor_position_.y_ < 0
+                               || cursor_position_.y_ >= y->visible_span));
+        if (old_anchor != anchor_bounds_)
         {
             self_.on_anchor_bounds_changed();
             self_.on_redraw({
                 terminalpp::rectangle{{}, self_.get_size()}
             });
         }
-    }
-
-    // ======================================================================
-    // UPDATE_CURSOR_POSITION
-    // ======================================================================
-    void update_cursor_position()
-    {
-        auto const old_cursor_position = cursor_position_;
-        auto const tracked_cursor_position =
-            tracked_component_->get_cursor_position();
-
-        cursor_position_ = {
-            tracked_cursor_position.x_ - anchor_bounds_.origin_.x_,
-            tracked_cursor_position.y_ - anchor_bounds_.origin_.y_};
-
-        if (old_cursor_position != cursor_position_)
-        {
-            self_.on_cursor_position_changed();
-        }
+        if (old_cursor != cursor_position_) self_.on_cursor_position_changed();
+        if (was_clipped != cursor_clipped_) self_.on_cursor_state_changed();
     }
 
 private:
+    bool publishing_ = false;
+    bool allocated_ = false;
+    bool cursor_clipped_ = false;
     // ======================================================================
     // ON_TRACKED_COMPONENT_CURSOR_POSITION_CHANGED
     // ======================================================================
     void on_tracked_component_cursor_position_changed()
     {
+        horizontal_.manual = vertical_.manual = false;
         update_anchor_position();
-        update_cursor_position();
     }
 
     // ======================================================================
@@ -312,7 +340,7 @@ private:
     {
         update_tracked_component_size();
         update_anchor_position();
-        update_cursor_position();
+
         self_.on_preferred_size_changed();
     }
 
@@ -355,9 +383,11 @@ private:
         using boost::adaptors::filtered;
         using boost::adaptors::transformed;
 
-        self_.on_redraw(boost::copy_range<std::vector<terminalpp::rectangle>>(
-            regions | transformed(translate_region) | transformed(clip_region)
-            | filtered(region_is_in_viewable_area)));
+        self_.on_redraw(
+            boost::copy_range<std::vector<terminalpp::rectangle>>(
+                regions | transformed(translate_region)
+                | transformed(clip_region)
+                | filtered(region_is_in_viewable_area)));
     }
 
     viewport &self_;
@@ -382,8 +412,9 @@ viewport::viewport(std::shared_ptr<component> tracked_component)
 viewport::viewport(
     std::shared_ptr<component> tracked_component,
     std::unique_ptr<resize_strategy> strategy)
-  : pimpl_(std::make_unique<impl>(
-        *this, std::move(tracked_component), std::move(strategy)))
+  : pimpl_(
+        std::make_unique<impl>(
+            *this, std::move(tracked_component), std::move(strategy)))
 {
 }
 
@@ -408,7 +439,6 @@ void viewport::do_set_size(terminalpp::extent const &size)
     basic_component::do_set_size(size);
     pimpl_->update_tracked_component_size();
     pimpl_->update_anchor_position();
-    pimpl_->update_cursor_position();
 }
 
 // ==========================================================================
@@ -615,4 +645,20 @@ make_horizontal_viewport_resize_strategy()
     return std::make_unique<horizontal_viewport_resize_strategy>();
 }
 
+std::shared_ptr<bounded_range> viewport::get_horizontal_range() const
+{
+    return pimpl_->horizontal_.range;
+}
+void viewport::set_horizontal_range(std::shared_ptr<bounded_range> range)
+{
+    pimpl_->bind(pimpl_->horizontal_, std::move(range));
+}
+std::shared_ptr<bounded_range> viewport::get_vertical_range() const
+{
+    return pimpl_->vertical_.range;
+}
+void viewport::set_vertical_range(std::shared_ptr<bounded_range> range)
+{
+    pimpl_->bind(pimpl_->vertical_, std::move(range));
+}
 }  // namespace munin

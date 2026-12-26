@@ -52,4 +52,28 @@ struct with_range
     }
     std::shared_ptr<bounded_range> range_;
 };
+/// Bind the horizontal axis of a viewport, pane or frame.
+struct with_horizontal_range
+{
+    template <class View>
+    friend std::shared_ptr<View> operator|(
+        std::shared_ptr<View> const &view, with_horizontal_range const &binding)
+    {
+        view->set_horizontal_range(binding.range_);
+        return view;
+    }
+    std::shared_ptr<bounded_range> range_;
+};
+/// Bind the vertical axis of a viewport, pane or frame.
+struct with_vertical_range
+{
+    template <class View>
+    friend std::shared_ptr<View> operator|(
+        std::shared_ptr<View> const &view, with_vertical_range const &binding)
+    {
+        view->set_vertical_range(binding.range_);
+        return view;
+    }
+    std::shared_ptr<bounded_range> range_;
+};
 }  // namespace munin

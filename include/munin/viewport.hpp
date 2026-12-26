@@ -1,6 +1,7 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/bounded_range.hpp"
 
 namespace munin {
 
@@ -11,6 +12,16 @@ namespace munin {
 class MUNIN_EXPORT viewport : public basic_component
 {
 public:
+    /// Access this view's vertical scrolling state.
+    [[nodiscard]] std::shared_ptr<bounded_range> get_vertical_range() const;
+    /// Replace the vertical binding and synchronise immediately.
+    void set_vertical_range(std::shared_ptr<bounded_range> range);
+
+    /// Access this view's horizontal scrolling state.
+    [[nodiscard]] std::shared_ptr<bounded_range> get_horizontal_range() const;
+    /// Replace the horizontal binding and synchronise immediately.
+    void set_horizontal_range(std::shared_ptr<bounded_range> range);
+
     //* =====================================================================
     /// \brief Defines a strategy by which a tracked component is allowed
     /// to grow.

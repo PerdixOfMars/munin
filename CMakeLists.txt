@@ -399,6 +399,7 @@ target_sources(munin_tester
         test/src/vertical_scrollbar/vertical_scrollbar_test.cpp
         test/src/vertical_strip_layout/vertical_strip_layout_test.cpp
         test/src/viewport/viewport_test.hpp
+        test/src/viewport/range_test.cpp
         test/src/viewport/viewport_test.cpp
         test/src/viewport/viewport_resize_strategy_test.cpp
         test/src/viewport/viewport_cursor_test.cpp
