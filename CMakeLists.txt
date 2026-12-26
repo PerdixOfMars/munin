@@ -125,6 +125,7 @@ target_sources(munin
         include/munin/button.hpp
         include/munin/component.hpp
         include/munin/composite_component.hpp
+        include/munin/bounded_range.hpp
         include/munin/constant_model.hpp
         include/munin/container.hpp
         include/munin/edit.hpp
@@ -184,6 +185,7 @@ target_sources(munin
         src/frame.cpp
         src/framed_component.cpp
         src/grid_layout.cpp
+        src/bounded_range.cpp
         src/horizontal_scrollbar.cpp
         src/horizontal_strip_layout.cpp
         src/wrapped_text.cpp
@@ -363,6 +365,7 @@ target_sources(munin_tester
         test/src/list/list_json_test.cpp
         test/src/list/list_model_test.cpp
         test/src/list/list_test.cpp
+        test/src/model/bounded_range_test.cpp
         test/src/model/model_test.cpp
         test/src/model/text_document_test.cpp
         test/src/model/publication_model_test.cpp

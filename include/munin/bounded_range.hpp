@@ -1,0 +1,42 @@
+#pragma once
+#include "munin/export.hpp"
+#include "munin/model.hpp"
+
+#include <terminalpp/core.hpp>
+
+namespace munin {
+/// One visible interval in content coordinates.
+struct MUNIN_EXPORT range_state
+{
+    terminalpp::coordinate_type extent = 0;
+    terminalpp::coordinate_type visible_span = 0;
+    terminalpp::coordinate_type offset = 0;
+    [[nodiscard]] terminalpp::coordinate_type maximum_offset() const;
+    bool operator==(range_state const &) const = default;
+};
+
+/// Writable scrolling geometry on the serial UI context.
+/// Observers read the installed state and must not write back during delivery.
+class MUNIN_EXPORT bounded_range : public model<range_state>
+{
+public:
+    /// Replace the geometry and clamp the offset. Negative sizes are invalid.
+    void set(range_state state);
+    /// Scroll without changing geometry.
+    void set_offset(terminalpp::coordinate_type offset);
+
+protected:
+    /// Install without notifying. The viewport installs both axes before
+    /// delivery.
+    virtual void do_install(snapshot_type state) = 0;
+    virtual void do_notify() = 0;
+
+private:
+    friend class viewport;
+    bool install(range_state state);
+};
+
+/// Create an independent range with a clamped initial position.
+[[nodiscard]] MUNIN_EXPORT std::shared_ptr<bounded_range> make_bounded_range(
+    range_state initial = {});
+}  // namespace munin
