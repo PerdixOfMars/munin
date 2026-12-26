@@ -41,6 +41,7 @@ protected:
     std::vector<line> lines_;
     terminalpp::string header_;
     void reset_content();
+    void refresh_content(bool appended);
 
 private:
     // The first visible line can move when more content fits. Only reader
