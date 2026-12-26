@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;0.8.1.24</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;0.8.2.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -99,7 +99,9 @@ Inheritance diagram for munin::wrapped_text:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:add0fcb455b736622ad9cc03d25f1d965" id="r_add0fcb455b736622ad9cc03d25f1d965"><td class="memItemLeft" align="right" valign="top"><a id="add0fcb455b736622ad9cc03d25f1d965" name="add0fcb455b736622ad9cc03d25f1d965"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>set_content</b> (std::vector&lt; std::string &gt; paragraphs)</td></tr>
+<tr class="memdesc:add0fcb455b736622ad9cc03d25f1d965"><td class="mdescLeft">&#160;</td><td class="mdescRight">Detach the current source. Changed values reset the reading position. <br /></td></tr>
 <tr class="inherit_header pub_methods_classmunin_1_1scrolling__lines"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmunin_1_1scrolling__lines')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmunin_1_1scrolling__lines.html">munin::scrolling_lines</a></td></tr>
+<tr class="memitem:a32c0d5f4f3be7b3d0188f9ac5ab6df4b inherit pub_methods_classmunin_1_1scrolling__lines" id="r_a32c0d5f4f3be7b3d0188f9ac5ab6df4b"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; <a class="el" href="classmunin_1_1bounded__range.html">bounded_range</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmunin_1_1scrolling__lines.html#a32c0d5f4f3be7b3d0188f9ac5ab6df4b">get_vertical_range</a> () const</td></tr>
 <tr class="memitem:a247aa327b36e28bc2e9d6032be4e4681 inherit pub_methods_classmunin_1_1scrolling__lines" id="r_a247aa327b36e28bc2e9d6032be4e4681"><td class="memItemLeft" align="right" valign="top">
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>scrollable</b> () const</td></tr>
 <tr class="inherit_header pub_methods_classmunin_1_1basic__component"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmunin_1_1basic__component')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmunin_1_1basic__component.html">munin::basic_component</a></td></tr>
@@ -196,6 +198,8 @@ boost::signals2::signal&lt; void()&gt;&#160;</td><td class="memItemRight" valign
 virtual bool&#160;</td><td class="memItemRight" valign="bottom"><b>focus_when_fitting</b> () const</td></tr>
 <tr class="memitem:a75761e36a959b53e422ab0980de228d5 inherit pro_methods_classmunin_1_1scrolling__lines" id="r_a75761e36a959b53e422ab0980de228d5"><td class="memItemLeft" align="right" valign="top">
 void&#160;</td><td class="memItemRight" valign="bottom"><b>reset_content</b> ()</td></tr>
+<tr class="memitem:a22e6275f12ab8bc7a6f22f663f4177c7 inherit pro_methods_classmunin_1_1scrolling__lines" id="r_a22e6275f12ab8bc7a6f22f663f4177c7"><td class="memItemLeft" align="right" valign="top">
+void&#160;</td><td class="memItemRight" valign="bottom"><b>refresh_content</b> (bool appended)</td></tr>
 <tr class="inherit_header pro_methods_classmunin_1_1basic__component"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classmunin_1_1basic__component')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classmunin_1_1basic__component.html">munin::basic_component</a></td></tr>
 <tr class="memitem:a8754db3a75a9fdb963374fff3983c730 inherit pro_methods_classmunin_1_1basic__component" id="r_a8754db3a75a9fdb963374fff3983c730"><td class="memItemLeft" align="right" valign="top">
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>can_receive_focus</b> () const</td></tr>
@@ -229,8 +233,6 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>can_receive_focus</b>
 <tr class="memitem:a1ee2207c84ee01eabe4b2f31b463a605 inherit pro_methods_classmunin_1_1basic__component" id="r_a1ee2207c84ee01eabe4b2f31b463a605"><td class="memItemLeft" align="right" valign="top">nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmunin_1_1basic__component.html#a1ee2207c84ee01eabe4b2f31b463a605">do_to_json</a> () const override</td></tr>
 <tr class="memdesc:a1ee2207c84ee01eabe4b2f31b463a605 inherit pro_methods_classmunin_1_1basic__component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Called by <a class="el" href="classmunin_1_1component.html#ab65e6b13641abb63bd57956bf9222ce4" title="Returns details about the component in JSON format.">to_json()</a>. Derived classes must override this function in order to add additional data about their implementation in a custom manner.  <br /></td></tr>
 <tr class="inherit_header pro_methods_classmunin_1_1component"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classmunin_1_1component')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classmunin_1_1component.html">munin::component</a></td></tr>
-<tr class="memitem:a93ffdfc7134a857c07bd97e0c6534d1d inherit pro_methods_classmunin_1_1component" id="r_a93ffdfc7134a857c07bd97e0c6534d1d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmunin_1_1component.html#a93ffdfc7134a857c07bd97e0c6534d1d">do_set_model</a> (std::shared_ptr&lt; <a class="el" href="classmunin_1_1model__base.html">model_base</a> const &gt; source)</td></tr>
-<tr class="memdesc:a93ffdfc7134a857c07bd97e0c6534d1d inherit pro_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Override to accept a model for the primary presentation role.  <br /></td></tr>
 <tr class="memitem:aabb9db037926e10d515a9b732539358f inherit pro_methods_classmunin_1_1component" id="r_aabb9db037926e10d515a9b732539358f"><td class="memItemLeft" align="right" valign="top">
 &#160;</td><td class="memItemRight" valign="bottom"><b>component</b> ()=default</td></tr>
 <tr class="memdesc:aabb9db037926e10d515a9b732539358f inherit pro_methods_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. <br /></td></tr>
