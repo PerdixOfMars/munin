@@ -7,6 +7,10 @@ description: Use when implementing or changing Munin C++ components, layouts, re
 
 Start with the behaviour a caller should observe. Find the closest working analogue and read its declaration, definition and representative tests together. Check its callers and the relevant source lists in `CMakeLists.txt`. For a bug, identify the smallest case that reproduces it.
 
+## Check the wider epic
+
+When analysing an issue that belongs to an epic, read the parent and skim the follow-up issues before settling on a design. Check whether a choice about APIs, ownership or data representation would force substantial rework when a later requirement arrives. Prefer the simplest design that meets the current acceptance criteria and leaves those requirements achievable. Keep implementation and tests scoped to the current issue. Leave future features and speculative abstractions for the issues that need them.
+
 ## Choose a precedent
 
 | If the change concerns | Start with |
