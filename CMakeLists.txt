@@ -376,6 +376,7 @@ target_sources(munin_tester
         test/src/render_surface/render_surface_capabilities_test.cpp
         test/src/render_surface/render_surface_test.cpp
         test/src/scroll_frame/scroll_frame_test.cpp
+        test/src/scroll_pane/range_test.cpp
         test/src/scroll_pane/scroll_pane_test.cpp
         test/src/solid_frame/solid_frame_json_test.cpp
         test/src/solid_frame/solid_frame_test.cpp

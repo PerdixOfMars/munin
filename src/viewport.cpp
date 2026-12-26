@@ -661,4 +661,13 @@ void viewport::set_vertical_range(std::shared_ptr<bounded_range> range)
 {
     pimpl_->bind(pimpl_->vertical_, std::move(range));
 }
+std::shared_ptr<viewport> make_viewport_with_ranges(
+    std::shared_ptr<component> content,
+    std::shared_ptr<bounded_range> horizontal,
+    std::shared_ptr<bounded_range> vertical)
+{
+    return make_viewport(std::move(content))
+         | with_horizontal_range{std::move(horizontal)}
+         | with_vertical_range{std::move(vertical)};
+}
 }  // namespace munin
