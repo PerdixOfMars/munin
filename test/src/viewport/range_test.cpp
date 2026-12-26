@@ -56,7 +56,7 @@ TEST_F(a_viewport, binds_independent_ranges_and_detaches_old_sources)
 {
     ON_CALL(*tracked_component_, do_get_preferred_size())
         .WillByDefault(testing::Return(terminalpp::extent{10, 10}));
-    auto old = viewport_->get_vertical_range();
+
     auto y = munin::make_bounded_range({20, 5, 8});
     viewport_ | munin::with_vertical_range{y};
     viewport_->set_size({4, 4});
@@ -72,4 +72,34 @@ TEST_F(a_viewport, binds_independent_ranges_and_detaches_old_sources)
     EXPECT_EQ(next->snapshot()->maximum_offset(), 10);
     viewport_.reset();
     next->set({8, 4, 2});
+}
+
+TEST_F(
+    a_viewport,
+    page_down_moves_the_cursor_once_and_publishes_only_the_vertical_offset)
+{
+    ON_CALL(*tracked_component_, do_get_preferred_size())
+        .WillByDefault(testing::Return(terminalpp::extent{10, 10}));
+    terminalpp::point cursor{1, 1};
+    ON_CALL(*tracked_component_, do_get_cursor_position())
+        .WillByDefault(testing::ReturnPointee(&cursor));
+    viewport_->set_size({3, 3});
+    EXPECT_CALL(
+        *tracked_component_, do_set_cursor_position(terminalpp::point(1, 4)))
+        .WillOnce([&](auto position) {
+            cursor = position;
+            tracked_component_->on_cursor_position_changed();
+        });
+    int publications = 0;
+    auto vertical =
+        viewport_->get_vertical_range()->observe([&] { ++publications; });
+    auto horizontal =
+        viewport_->get_horizontal_range()->observe([] { ADD_FAILURE(); });
+    munin::event_context context;
+    viewport_->event(
+        terminalpp::virtual_key{
+            terminalpp::vk::pgdn, terminalpp::vk_modifier::none, 1},
+        context);
+    EXPECT_EQ(publications, 1);
+    EXPECT_EQ(viewport_->get_vertical_range()->snapshot()->offset, 2);
 }

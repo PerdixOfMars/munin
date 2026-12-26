@@ -29,3 +29,12 @@ TEST(a_bounded_range, publishes_only_effective_clamped_changes)
     EXPECT_THROW(range->set({-1, 2, 0}), std::invalid_argument);
     EXPECT_THROW(range->set({1, -2, 0}), std::invalid_argument);
 }
+
+TEST(a_bounded_range, growing_content_preserves_the_reading_position)
+{
+    auto range = munin::make_bounded_range({10, 4, 6});
+    range->set({20, 4, range->snapshot()->offset});
+    EXPECT_EQ(range->snapshot()->offset, 6);
+    range->set({4, 4, 6});
+    EXPECT_EQ(range->snapshot()->offset, 0);
+}

@@ -20,6 +20,12 @@ A read-only presentation value calculated from a root Model. Equivalent results 
 **Binding**:
 A relationship owned by a Component that keeps one of its presentation roles synchronised with a Model. Replacing a Binding affects only that role on that Component.
 
+**Bounded Range**:
+A writable Model describing one visible interval within a content extent. It clamps the offset as the extent or visible span changes. A Viewport and its scrollbars can share the same range.
+
+**Viewport**:
+A Component presenting a region of another Component. Its resize strategy determines the tracked allocation. Each axis has its own Bounded Range, so views of shared content can scroll independently.
+
 **Automation ID**:
 A stable, authored identifier attached to a **Component** so automation can locate it independently of label text, layout position, or tree path.
 _Avoid_: Label, selector text, DOM path

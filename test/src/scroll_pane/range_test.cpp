@@ -38,7 +38,16 @@ TEST(
     auto replacement = munin::make_bounded_range(*x->snapshot());
     pane | munin::with_horizontal_range{replacement};
     x->set_offset(0);
+    draw();
+    EXPECT_EQ(canvas[1][1].glyph_, terminalpp::glyph('k'));
     replacement->set_offset(0);
+    pane->draw(
+        surface,
+        {
+            {1, 1},
+            {1, 1}
+    });
+    EXPECT_EQ(canvas[1][1].glyph_, terminalpp::glyph('i'));
     draw();
     EXPECT_EQ(canvas[1][1].glyph_, terminalpp::glyph('i'));
     EXPECT_EQ(canvas[1][3].glyph_, cross);
