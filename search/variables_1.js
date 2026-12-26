@@ -13,5 +13,6 @@ var searchData=
   ['on_5fscroll_5fleft_10',['on_scroll_left',['../classmunin_1_1horizontal__scrollbar.html#a24b0b5dfe5dcdfd760cfe7f7759d98f6',1,'munin::horizontal_scrollbar']]],
   ['on_5fscroll_5fright_11',['on_scroll_right',['../classmunin_1_1horizontal__scrollbar.html#ae6c7e1c138ac96e8a0b7ea795ce797fc',1,'munin::horizontal_scrollbar']]],
   ['on_5fscroll_5fup_12',['on_scroll_up',['../classmunin_1_1vertical__scrollbar.html#a2d1559d6053d8c5f1ae82658d7e45ef1',1,'munin::vertical_scrollbar']]],
-  ['on_5fstate_5fchanged_13',['on_state_changed',['../classmunin_1_1toggle__button.html#a55246d67efecc8f1918935f050054a1d',1,'munin::toggle_button']]]
+  ['on_5fstate_5fchanged_13',['on_state_changed',['../classmunin_1_1toggle__button.html#a55246d67efecc8f1918935f050054a1d',1,'munin::toggle_button']]],
+  ['on_5ftoggle_5frequested_14',['on_toggle_requested',['../classmunin_1_1toggle__button.html#abbe2614a29cee68278a40207666cd275',1,'munin::toggle_button']]]
 ];

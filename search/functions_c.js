@@ -4,5 +4,6 @@ var searchData=
   ['redraw_5fcomponents_1',['redraw_components',['../classmunin_1_1animator.html#a51fe511d628b69156612197b129b6701',1,'munin::animator']]],
   ['remove_5fcomponent_2',['remove_component',['../classmunin_1_1container.html#a45da577fd96d70d39d3abdf3f6eb1bee',1,'munin::container']]],
   ['render_5fsurface_3',['render_surface',['../classmunin_1_1render__surface.html#a4590c8866d0cd4dfc394eb834dcd1704',1,'munin::render_surface']]],
-  ['repaint_4',['repaint',['../classmunin_1_1window.html#a7ba288ffb1005f640933c395ad0ea57a',1,'munin::window']]]
+  ['repaint_4',['repaint',['../classmunin_1_1window.html#a7ba288ffb1005f640933c395ad0ea57a',1,'munin::window']]],
+  ['replace_5',['replace',['../classmunin_1_1text__document.html#a732147649cf5aea052cc891e0035a947',1,'munin::text_document']]]
 ];
