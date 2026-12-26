@@ -3,6 +3,8 @@
 #include "munin/render_surface.hpp"
 #include "munin/table.hpp"
 
+#include <boost/numeric/conversion/cast.hpp>
+#include <boost/signals2/shared_connection_block.hpp>
 #include <terminalpp/virtual_key.hpp>
 
 #include <algorithm>
@@ -136,12 +138,26 @@ void scrolling_lines::do_set_size(terminalpp::extent const &size)
 void scrolling_lines::reflow()
 {
     lines_.clear();
-    top_ = 0;
-    if (get_size().width_ <= 0 || get_size().height_ <= 0) return;
-    auto const width = static_cast<std::size_t>(get_size().width_);
-    layout_lines(width);
-    while (top_ < last_top() && lines_[top_ + 1].offset.at_or_before(anchor_))
-        ++top_;
+    auto const size = get_size();
+    if (size.width_ <= 0 || size.height_ <= 0)
+    {
+        boost::signals2::shared_connection_block block(navigation_);
+        range_->set({});
+        return;
+    }
+    layout_lines(static_cast<std::size_t>(size.width_));
+    std::size_t top = 0;
+    while (top + 1 < lines_.size()
+           && lines_[top + 1].offset.at_or_before(anchor_))
+        ++top;
+    {
+        // Clamping during layout must not move the remembered source passage.
+        boost::signals2::shared_connection_block block(navigation_);
+        range_->set(
+            {boost::numeric_cast<terminalpp::coordinate_type>(lines_.size()),
+             boost::numeric_cast<terminalpp::coordinate_type>(body_height()),
+             boost::numeric_cast<terminalpp::coordinate_type>(top)});
+    }
     on_redraw({
         {{}, get_size()}
     });
@@ -152,15 +168,21 @@ std::size_t scrolling_lines::body_height() const
     return static_cast<std::size_t>(
         std::max(0, get_size().height_ - (header_.empty() ? 0 : 1)));
 }
-std::size_t scrolling_lines::last_top() const
+std::shared_ptr<bounded_range> scrolling_lines::get_vertical_range() const
 {
-    auto height = body_height();
-    if (!height) return 0;
-    return lines_.size() > height ? lines_.size() - height : 0;
+    return range_;
+}
+void scrolling_lines::range_changed()
+{
+    anchor_ = lines_.at(range_->snapshot()->offset).offset;
+    on_redraw({
+        {{}, get_size()}
+    });
 }
 bool scrolling_lines::scrollable() const
 {
-    return last_top() != 0;
+    auto state = range_->snapshot();
+    return state->visible_span > 0 && state->maximum_offset() > 0;
 }
 bool scrolling_lines::do_can_receive_focus() const
 {
@@ -176,49 +198,46 @@ void scrolling_lines::do_event(std::any const &event, event_context &context)
 {
     auto key = std::any_cast<terminalpp::virtual_key>(&event);
     if (!key || !has_focus()) return basic_component::do_event(event, context);
-    auto previous = top_;
-    auto page = body_height();
+    auto state = range_->snapshot();
+    auto top = state->offset;
+    auto const last = state->maximum_offset();
     using terminalpp::vk;
     switch (key->key)
     {
         case vk::home:
-            top_ = 0;
+            anchor_ = {};
+            top = 0;
             break;
         case vk::end:
-            top_ = last_top();
+            top = last;
             break;
         case vk::cursor_up:
-            if (top_) --top_;
+            --top;
             break;
         case vk::cursor_down:
-            top_ = std::min(last_top(), top_ + 1);
+            top += std::min(1, last - top);
             break;
         case vk::pgup:
-            top_ -= std::min(page, top_);
+            top -= state->visible_span;
             break;
         case vk::pgdn:
-            top_ = std::min(last_top(), top_ + page);
+            top += std::min(state->visible_span, last - top);
             break;
         default:
             return basic_component::do_event(event, context);
     }
-    if (!lines_.empty() && (previous != top_ || key->key == vk::home))
-        anchor_ = lines_[top_].offset;
-    if (previous != top_)
-        on_redraw({
-            {{}, get_size()}
-        });
+    range_->set_offset(top);
 }
-
 void scrolling_lines::do_draw(
     render_surface &surface, terminalpp::rectangle const &region) const
 {
+    auto const top = static_cast<std::size_t>(range_->snapshot()->offset);
     for (auto y = region.origin_.y_;
          y < region.origin_.y_ + region.size_.height_;
          ++y)
     {
         bool heading = !header_.empty() && y == 0;
-        auto row = top_ + y - (!header_.empty() && !heading ? 1 : 0);
+        auto row = top + y - (!header_.empty() && !heading ? 1 : 0);
         auto cells = heading             ? &header_
                    : row < lines_.size() ? &lines_[row].cells
                                          : nullptr;
