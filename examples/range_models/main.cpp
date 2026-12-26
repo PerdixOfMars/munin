@@ -10,6 +10,8 @@ int main()
     auto work_guard = boost::asio::make_work_guard(io_context);
     terminalpp::behaviour behaviour;
     behaviour.supports_basic_mouse_tracking = true;
+    behaviour.supports_button_event_mouse_tracking = true;
+    behaviour.supports_sgr_mouse_encoding = true;
     behaviour.supports_window_title_bel = true;
 
     auto content = make_content(make_document(), [&] {
