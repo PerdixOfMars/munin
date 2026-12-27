@@ -438,3 +438,23 @@ TEST(shared_text_areas, local_edits_match_complete_reflow_at_every_boundary)
         }
     }
 }
+TEST(
+    shared_text_areas, rebind_even_equal_content_and_detach_only_the_raw_setter)
+{
+    auto first = munin::make_multiline_text_document("one");
+    auto next = munin::make_multiline_text_document("one");
+    auto area = munin::make_text_area_from_document(first);
+    auto peer = munin::make_text_area_from_document(next);
+    EXPECT_EQ(area, (area | munin::with_text_document{next}));
+    EXPECT_THROW(area->set_text_document(nullptr), std::invalid_argument);
+    EXPECT_THROW(
+        area->set_text_document(munin::make_text_document()),
+        std::invalid_argument);
+    next->append(" two");
+    EXPECT_EQ("one two"_ts, area->get_text());
+    area->set_text("private");
+    area->insert_text("!"_ts);
+    EXPECT_EQ("!private"_ts, area->get_text());
+    EXPECT_EQ("one two"_ts, peer->get_text());
+    EXPECT_EQ("one"_ts, first->snapshot()->content_);
+}

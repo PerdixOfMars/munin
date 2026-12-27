@@ -1,6 +1,7 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/text_document.hpp"
 
 #include <terminalpp/string.hpp>
 
@@ -29,6 +30,10 @@ public:
     /// \brief Destructor
     //* =====================================================================
     ~text_area() override;
+    /// Change this view's source, retaining its caret where valid.
+    void set_text_document(std::shared_ptr<text_document> document);
+    /// Detach this view onto private writable multiline text.
+    void set_text(terminalpp::string const &text);
 
     //* =====================================================================
     /// \brief Returns the position of the caret.
@@ -135,4 +140,7 @@ private:
 MUNIN_EXPORT
 std::shared_ptr<text_area> make_text_area();
 
+/// Construct a view of an existing multiline document.
+MUNIN_EXPORT std::shared_ptr<text_area> make_text_area_from_document(
+    std::shared_ptr<text_document> document);
 }  // namespace munin

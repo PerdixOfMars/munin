@@ -21,10 +21,19 @@ struct text_area::impl : detail::editor_view<detail::text_layout>
 {
     impl(text_area &self, std::shared_ptr<text_document> document) : self_(self)
     {
+        subscribe(std::move(document));
+        layout_text();
+    }
+    void subscribe(std::shared_ptr<text_document> document)
+    {
         bind(std::move(document), true, [this](auto change) {
             refresh(change);
         });
-        layout_text();
+    }
+    void rebind(std::shared_ptr<text_document> document)
+    {
+        subscribe(std::move(document));
+        refresh(nullptr);
     }
     auto get_preferred_size() const
     {
@@ -287,6 +296,20 @@ text_area::text_area(std::shared_ptr<text_document> document)
 // DESTRUCTOR
 // ==========================================================================
 text_area::~text_area() = default;
+
+void text_area::set_text_document(std::shared_ptr<text_document> document)
+{
+    pimpl_->rebind(std::move(document));
+}
+void text_area::set_text(terminalpp::string const &text)
+{
+    set_text_document(make_multiline_text_document(text));
+}
+std::shared_ptr<text_area> make_text_area_from_document(
+    std::shared_ptr<text_document> document)
+{
+    return std::make_shared<text_area>(std::move(document));
+}
 
 // ==========================================================================
 // GET_CARET_POSITION
