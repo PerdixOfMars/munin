@@ -8,7 +8,13 @@
 #include <memory>
 
 namespace munin {
-class text_document;
+class scroll_pane;
+class text_area;
+/// Follow the tail until scrolled back. Reflow preserves a logical passage.
+/// Replacing content resets history to the start. Clearing retains follow
+/// intent.
+MUNIN_EXPORT std::shared_ptr<scroll_pane> make_transcript_pane(
+    std::shared_ptr<text_area> const &area);
 
 //* =========================================================================
 /// A component that represents a text area.
@@ -130,6 +136,8 @@ protected:
     [[nodiscard]] nlohmann::json do_to_json() const override;
 
 private:
+    friend std::shared_ptr<scroll_pane> make_transcript_pane(
+        std::shared_ptr<text_area> const &area);
     struct impl;
     std::unique_ptr<impl> pimpl_;
 };
