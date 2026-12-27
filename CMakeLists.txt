@@ -168,6 +168,7 @@ target_sources(munin
         include/munin/detail/algorithm.hpp
         include/munin/detail/json_adaptors.hpp
         include/munin/detail/slider.hpp
+        include/munin/detail/document_layout.hpp
         include/munin/detail/line_content.hpp
         include/munin/detail/model_binding.hpp
     
@@ -201,6 +202,7 @@ target_sources(munin
         src/scroll_frame.cpp
         src/solid_frame.cpp
         src/status_bar.cpp
+        src/scrolling_lines.cpp
         src/document_view.hpp
         src/text_change.hpp
         src/text_document.cpp
