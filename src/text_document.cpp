@@ -118,6 +118,7 @@ bool detail::multiline_document::edit(text_change &change)
             change.removed_ = 1;
             break;
     }
+    ++revision_;
     flat_.reset();
     changed_();
     return true;

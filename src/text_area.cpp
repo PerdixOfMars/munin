@@ -111,6 +111,8 @@ struct text_area::impl : detail::editor_view<detail::text_layout>
     void rebind(std::shared_ptr<text_document> document)
     {
         subscribe(std::move(document));
+        layout_text();
+        if (auto reading = reading_.lock()) reading->reconcile(nullptr);
         refresh(nullptr);
     }
     auto get_preferred_size() const
@@ -168,8 +170,32 @@ struct text_area::impl : detail::editor_view<detail::text_layout>
     // ======================================================================
     // RESIZE
     // ======================================================================
+    // A sibling can trigger synchronous painting before this binding's slot.
+    // Bring row boundaries forward once, leaving notifications to the slot.
+    void synchronise()
+    {
+        auto source = layout_.source_;
+        if (!source || revision_ == source->revision_) return;
+        auto change = active_edit();
+        if (source->revision_ != revision_ + 1) change = nullptr;
+        if (change && change->action_ != detail::text_change::replace)
+        {
+            layout_.splice(
+                change->start_,
+                change->removed_,
+                change->inserted_,
+                get_length(),
+                width_,
+                [this](auto index) { return layout_.read(index); });
+            revision_ = source->revision_;
+        }
+        else
+            layout_text();
+        if (auto reading = reading_.lock()) reading->reconcile(change);
+    }
     void resize(terminalpp::extent size)
     {
+        synchronise();
         if (std::exchange(width_, size.width_) != size.width_) layout_text();
         update_cursor_position();
     }
@@ -182,6 +208,7 @@ private:
     {
         layout_.source_ =
             dynamic_cast<detail::multiline_document const *>(document_.get());
+        revision_ = layout_.source_ ? layout_.source_->revision_ : 0;
         layout_.fallback_ = layout_.source_ ? nullptr : document_->snapshot();
         layout_.rebuild(get_length(), width_, [this](auto index) {
             return layout_.read(index);
@@ -194,22 +221,17 @@ private:
     }
     void refresh(detail::text_change const *change)
     {
-        if (layout_.source_ && change
-            && change->action_ != detail::text_change::replace)
-            layout_.splice(
-                change->start_,
-                change->removed_,
-                change->inserted_,
-                get_length(),
-                width_,
-                [this](auto index) { return layout_.read(index); });
+        if (layout_.source_)
+            synchronise();
         else
+        {
             layout_text();
+            if (auto reading = reading_.lock()) reading->reconcile(nullptr);
+        }
         seek(position_after(change), get_length());
         auto next = layout_.location_of(caret_position_, width_);
         if (auto reading = reading_.lock())
         {
-            reading->reconcile(layout_.source_ ? change : nullptr);
             if (change && change->origin_ == origin_) reading->reveal(next.y_);
         }
         if (std::exchange(cursor_position_, next) != next)
@@ -362,6 +384,7 @@ private:
         }
     }
 
+    std::size_t revision_ = 0;
     text_area &self_;
     terminalpp::coordinate_type width_ = 0;
 };
@@ -513,6 +536,7 @@ bool text_area::do_get_cursor_state() const
 void text_area::do_draw(
     render_surface &surface, terminalpp::rectangle const &region) const
 {
+    pimpl_->synchronise();
     pimpl_->draw(surface, region);
 }
 

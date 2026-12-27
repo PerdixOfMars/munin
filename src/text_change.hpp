@@ -35,6 +35,7 @@ public:
     {
     }
     std::deque<terminalpp::element> cells_;
+    std::size_t revision_ = 0;
     bool edit(text_change &change);
 
 private:
@@ -55,6 +56,7 @@ private:
     void do_publish(text_state state) override
     {
         cells_.assign(state.content_.begin(), state.content_.end());
+        ++revision_;
         flat_.reset();
         changed_();
     }

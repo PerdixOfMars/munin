@@ -204,6 +204,10 @@ struct editor_view : document_view<Layout>, document_cursor
     {
         return cursor_position_;
     }
+    auto active_edit() const
+    {
+        return document_->current_change();
+    }
     auto position_after(text_change const *change) const
     {
         return change && change->origin_ == origin_ ? change->position_

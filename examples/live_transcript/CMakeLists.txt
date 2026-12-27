@@ -16,4 +16,3 @@ if (MUNIN_WITH_TESTS)
         $<$<CXX_COMPILER_ID:MSVC>:_WIN32_WINNT=0x0A00>)
     add_test(live_transcript_test live_transcript_tester)
 endif()
-

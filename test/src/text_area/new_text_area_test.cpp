@@ -458,3 +458,36 @@ TEST(
     EXPECT_EQ("one two"_ts, peer->get_text());
     EXPECT_EQ("one"_ts, first->snapshot()->content_);
 }
+TEST(shared_text_areas, recover_when_an_earlier_observer_interrupts_delivery)
+{
+    auto doc = munin::make_multiline_text_document("a\nb\nc");
+    auto observer =
+        doc->observe([] { throw std::runtime_error("interrupted"); });
+    munin::text_area area(doc);
+    area.set_size({4, 4});
+    EXPECT_THROW(doc->replace("abc"), std::runtime_error);
+    observer.disconnect();
+    doc->append("d");
+    EXPECT_EQ(2, area.get_preferred_size().height_);
+    area.set_caret_position(4);
+    EXPECT_EQ((terminalpp::point{0, 1}), area.get_cursor_position());
+}
+TEST(shared_text_areas, draw_current_cells_during_earlier_observer_delivery)
+{
+    auto doc = munin::make_multiline_text_document("ab\ncd");
+    terminalpp::canvas canvas({4, 2});
+    munin::render_surface surface(canvas);
+    std::shared_ptr<munin::text_area> area;
+    auto observer = doc->observe([&] {
+        area->draw(
+            surface,
+            {
+                {},
+                {4, 2}
+        });
+    });
+    area = munin::make_text_area_from_document(doc);
+    area->set_size({4, 2});
+    doc->replace("wxyz!");
+    EXPECT_EQ(terminalpp::glyph('!'), canvas[0][1].glyph_);
+}
