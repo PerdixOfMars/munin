@@ -32,7 +32,9 @@ struct text_area::impl : detail::editor_view<detail::text_layout>
     }
     auto get_length() const
     {
-        return static_cast<text_index>(document_->snapshot()->content_.size());
+        return static_cast<text_index>(
+            layout_.source_ ? layout_.source_->cells_.size()
+                            : layout_.fallback_->content_.size());
     }
     void set_caret_position(text_index index)
     {
@@ -79,8 +81,7 @@ struct text_area::impl : detail::editor_view<detail::text_layout>
     // ======================================================================
     void resize(terminalpp::extent size)
     {
-        width_ = size.width_;
-        layout_text();
+        if (std::exchange(width_, size.width_) != size.width_) layout_text();
         update_cursor_position();
     }
 
@@ -90,7 +91,12 @@ private:
     // ======================================================================
     void layout_text()
     {
-        layout_.reflow(document_->snapshot()->content_, width_);
+        layout_.source_ =
+            dynamic_cast<detail::multiline_document const *>(document_.get());
+        layout_.fallback_ = layout_.source_ ? nullptr : document_->snapshot();
+        layout_.rebuild(get_length(), width_, [this](auto index) {
+            return layout_.read(index);
+        });
     }
     void update_cursor_position()
     {
@@ -99,7 +105,17 @@ private:
     }
     void refresh(detail::text_change const *change)
     {
-        layout_text();
+        if (layout_.source_ && change
+            && change->action_ != detail::text_change::replace)
+            layout_.splice(
+                change->start_,
+                change->removed_,
+                change->inserted_,
+                get_length(),
+                width_,
+                [this](auto index) { return layout_.read(index); });
+        else
+            layout_text();
         seek(position_after(change), get_length());
         auto next = layout_.location_of(caret_position_, width_);
         if (std::exchange(cursor_position_, next) != next)

@@ -373,3 +373,68 @@ TEST(
     EXPECT_EQ(editor.get_text(), "ab!\nc"_ts);
     EXPECT_EQ(editor.get_caret_position(), 3);
 }
+TEST(shared_text_areas, keep_long_histories_current_across_local_edits)
+{
+    auto doc = munin::make_multiline_text_document();
+    munin::text_area a(doc), b(doc);
+    a.set_size({4, 3});
+    b.set_size({12, 4});
+    for (int i = 0; i < 500; ++i) doc->append("abcdefgh\n"_ts);
+    EXPECT_EQ(1001, a.get_preferred_size().height_);
+    EXPECT_EQ(501, b.get_preferred_size().height_);
+    auto old = doc->snapshot();
+    doc->insert(2250, "X\n"_ts);
+    EXPECT_EQ(1002, a.get_preferred_size().height_);
+    doc->erase(2251);
+    EXPECT_EQ(1002, a.get_preferred_size().height_);
+    doc->backspace(2251);
+    EXPECT_EQ(old->content_, a.get_text());
+    EXPECT_EQ(501, b.get_preferred_size().height_);
+}
+#include "../../../src/editor_view.hpp"
+TEST(a_multiline_layout, reads_only_new_cells_on_append)
+{
+    munin::detail::text_layout layout;
+    int reads = 0;
+    auto read = [&](int) {
+        ++reads;
+        return terminalpp::element{'x'};
+    };
+    layout.rebuild(10000, 10, read);
+    reads = 0;
+    layout.splice(10000, 0, 3, 10003, 10, read);
+    EXPECT_EQ(3, reads);
+    EXPECT_EQ(1001, layout.height());
+}
+TEST(shared_text_areas, local_edits_match_complete_reflow_at_every_boundary)
+{
+    for (int width : {0, 1, 2, 3, 6})
+    {
+        for (int p = 0; p <= 8; ++p)
+        {
+            auto doc = munin::make_multiline_text_document("ab\ncde\nf"_ts);
+            munin::text_area area(doc);
+            area.set_size({width, 10});
+            auto check = [&] {
+                munin::text_area fresh(doc);
+                fresh.set_size({width, 10});
+                ASSERT_EQ(
+                    fresh.get_preferred_size(), area.get_preferred_size());
+                for (int i = 0; i <= area.get_length(); ++i)
+                {
+                    area.set_caret_position(i);
+                    fresh.set_caret_position(i);
+                    EXPECT_EQ(
+                        fresh.get_cursor_position(),
+                        area.get_cursor_position());
+                }
+            };
+            doc->insert(p, "x\ny"_ts);
+            check();
+            doc->erase(p + 1);
+            check();
+            doc->erase(p + 2);
+            check();
+        }
+    }
+}
