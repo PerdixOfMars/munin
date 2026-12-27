@@ -97,6 +97,9 @@ std::shared_ptr<scroll_pane> make_scroll_pane(
     return std::make_shared<scroll_pane>(inner_component, std::move(strategy));
 }
 
+// ==========================================================================
+// SET_VERTICAL_ANCHOR
+// ==========================================================================
 void scroll_pane::set_vertical_anchor(
     std::unique_ptr<viewport::vertical_anchor> anchor)
 {

@@ -111,8 +111,7 @@ struct text_area::impl : detail::editor_view<detail::text_layout>
     void rebind(std::shared_ptr<text_document> document)
     {
         subscribe(std::move(document));
-        layout_text();
-        if (auto reading = reading_.lock()) reading->reconcile(nullptr);
+        layout_.source_ = nullptr;
         refresh(nullptr);
     }
     auto get_preferred_size() const
@@ -168,7 +167,7 @@ struct text_area::impl : detail::editor_view<detail::text_layout>
     }
 
     // ======================================================================
-    // RESIZE
+    // SYNCHRONISE
     // ======================================================================
     // A sibling can trigger synchronous painting before this binding's slot.
     // Bring row boundaries forward once, leaving notifications to the slot.
@@ -193,6 +192,7 @@ struct text_area::impl : detail::editor_view<detail::text_layout>
             layout_text();
         if (auto reading = reading_.lock()) reading->reconcile(change);
     }
+
     void resize(terminalpp::extent size)
     {
         synchronise();
@@ -405,32 +405,20 @@ text_area::text_area(std::shared_ptr<text_document> document)
 // ==========================================================================
 text_area::~text_area() = default;
 
-std::shared_ptr<scroll_pane> make_transcript_pane(
-    std::shared_ptr<text_area> const &area)
-{
-    if (!area) throw std::invalid_argument("A transcript needs a text area");
-    auto pane =
-        make_scroll_pane(area, make_vertical_viewport_resize_strategy());
-    auto reading = std::make_shared<text_area::impl::reading_position>(
-        *area->pimpl_, pane);
-    area->pimpl_->reading_ = reading;
-    pane->set_vertical_anchor(
-        std::make_unique<text_area::impl::anchor>(std::move(reading)));
-    return pane;
-}
-
+// ==========================================================================
+// SET_TEXT_DOCUMENT
+// ==========================================================================
 void text_area::set_text_document(std::shared_ptr<text_document> document)
 {
     pimpl_->rebind(std::move(document));
 }
+
+// ==========================================================================
+// SET_TEXT
+// ==========================================================================
 void text_area::set_text(terminalpp::string const &text)
 {
     set_text_document(make_multiline_text_document(text));
-}
-std::shared_ptr<text_area> make_text_area_from_document(
-    std::shared_ptr<text_document> document)
-{
-    return std::make_shared<text_area>(std::move(document));
 }
 
 // ==========================================================================
@@ -566,6 +554,32 @@ nlohmann::json text_area::do_to_json() const
 std::shared_ptr<text_area> make_text_area()
 {
     return std::make_shared<text_area>();
+}
+
+// ==========================================================================
+// MAKE_TEXT_AREA_FROM_DOCUMENT
+// ==========================================================================
+std::shared_ptr<text_area> make_text_area_from_document(
+    std::shared_ptr<text_document> document)
+{
+    return std::make_shared<text_area>(std::move(document));
+}
+
+// ==========================================================================
+// MAKE_TRANSCRIPT_PANE
+// ==========================================================================
+std::shared_ptr<scroll_pane> make_transcript_pane(
+    std::shared_ptr<text_area> const &area)
+{
+    if (!area) throw std::invalid_argument("A transcript needs a text area");
+    auto pane =
+        make_scroll_pane(area, make_vertical_viewport_resize_strategy());
+    auto reading = std::make_shared<text_area::impl::reading_position>(
+        *area->pimpl_, pane);
+    area->pimpl_->reading_ = reading;
+    pane->set_vertical_anchor(
+        std::make_unique<text_area::impl::anchor>(std::move(reading)));
+    return pane;
 }
 
 }  // namespace munin

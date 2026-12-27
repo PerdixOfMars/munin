@@ -4,6 +4,7 @@
 #include <munin/render_surface.hpp>
 #include <munin/scroll_frame.hpp>
 #include <munin/scroll_pane.hpp>
+#include <munin/text_area.hpp>
 
 TEST(
     a_range_bound_pane,
@@ -73,7 +74,7 @@ TEST(range_factories, connect_the_supplied_axes)
     pane->set_size({4, 4});
     EXPECT_EQ(pane->get_horizontal_range()->snapshot()->maximum_offset(), 1);
 }
-#include <munin/text_area.hpp>
+
 TEST(transcript_panes, preserve_history_while_following_live_text)
 {
     auto doc = munin::make_multiline_text_document("aa\nbb\ncc\ndd\nee");
@@ -138,4 +139,34 @@ TEST(transcript_panes, disconnect_from_retained_content_during_publication)
     EXPECT_EQ(count, area->on_redraw.num_slots());
     doc->append("two");
     EXPECT_EQ(6, area->get_length());
+}
+TEST(transcript_panes, keep_a_wrapped_passage_across_widths_and_cursor_changes)
+{
+    auto doc = munin::make_multiline_text_document("abcdefghijklmnopqrstuvwx");
+    auto area = munin::make_text_area_from_document(doc);
+    auto pane = munin::make_transcript_pane(area);
+    pane->set_size({6, 4});
+    auto y = pane->get_vertical_range();
+    y->set_offset(2);
+    pane->set_focus();
+    EXPECT_FALSE(pane->get_cursor_state());
+    for (int pass = 0; pass < 3; ++pass)
+    {
+        pane->set_size({8, 4});
+        EXPECT_EQ(1, y->snapshot()->offset);
+        pane->set_size({6, 4});
+        EXPECT_EQ(2, y->snapshot()->offset);
+    }
+    doc->insert(0, "1234");
+    EXPECT_EQ(3, y->snapshot()->offset);
+    doc->erase(12);
+    EXPECT_EQ(3, y->snapshot()->offset);
+    doc->erase(0);
+    EXPECT_EQ(2, y->snapshot()->offset);
+    area->set_caret_position(0);
+    EXPECT_TRUE(pane->get_cursor_state());
+    EXPECT_EQ(0, y->snapshot()->offset);
+    area->set_caret_position(1);
+    area->insert_text("a\nb\nc\nd");
+    EXPECT_EQ(2, y->snapshot()->offset);
 }

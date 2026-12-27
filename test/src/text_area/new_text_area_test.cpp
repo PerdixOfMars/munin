@@ -1,6 +1,7 @@
 #include "assert_similar.hpp"
 #include "redraw.hpp"
 #include "text_area_test.hpp"
+#include "../../../src/editor_view.hpp"
 
 #include <munin/edit.hpp>
 #include <munin/render_surface.hpp>
@@ -391,7 +392,7 @@ TEST(shared_text_areas, keep_long_histories_current_across_local_edits)
     EXPECT_EQ(old->content_, a.get_text());
     EXPECT_EQ(501, b.get_preferred_size().height_);
 }
-#include "../../../src/editor_view.hpp"
+
 TEST(a_multiline_layout, reads_only_new_cells_on_append)
 {
     munin::detail::text_layout layout;

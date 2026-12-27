@@ -206,6 +206,9 @@ void text_document::insert(text_index position, terminalpp::string const &text)
     apply({detail::text_change::insert, position, text});
 }
 
+// ==========================================================================
+// APPEND
+// ==========================================================================
 void text_document::append(terminalpp::string const &text)
 {
     insert(std::numeric_limits<text_index>::max(), text);

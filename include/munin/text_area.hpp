@@ -1,6 +1,7 @@
 #pragma once
 
 #include "munin/basic_component.hpp"
+#include "munin/scroll_pane.hpp"
 #include "munin/text_document.hpp"
 
 #include <terminalpp/string.hpp>
@@ -8,8 +9,6 @@
 #include <memory>
 
 namespace munin {
-class scroll_pane;
-class text_area;
 /// Follow the tail until scrolled back. Reflow preserves a logical passage.
 /// Replacing content resets history to the start. Clearing retains follow
 /// intent.
