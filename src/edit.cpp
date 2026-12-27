@@ -1,5 +1,6 @@
 #include "munin/edit.hpp"
 
+#include "document_view.hpp"
 #include "text_change.hpp"
 #include "munin/render_surface.hpp"
 
@@ -17,7 +18,7 @@ namespace munin {
 // ==========================================================================
 // EDIT::IMPLEMENTATION STRUCTURE
 // ==========================================================================
-struct line_edit::impl
+struct line_edit::impl : detail::document_cursor
 {
     // ======================================================================
     // CONSTRUCTOR
@@ -92,7 +93,7 @@ struct line_edit::impl
     // ======================================================================
     void set_caret_position(line_edit::text_index position)
     {
-        caret_position_ = std::clamp(position, 0, get_length());
+        seek(position, get_length());
         update_cursor_position();
     }
 
@@ -327,9 +328,6 @@ private:
     std::shared_ptr<detail::edit_origin const> origin_;
     boost::signals2::scoped_connection connection_;
     text_index offset_ = 0;
-
-    line_edit::text_index caret_position_ = 0;
-    terminalpp::point cursor_position_{0, 0};
 };
 
 // ==========================================================================
@@ -446,23 +444,12 @@ void line_edit::do_draw(
     auto const length = snapshot
                           ? static_cast<text_index>(snapshot->content_.size())
                           : get_length();
-    terminalpp::for_each_in_region(
-        surface,
-        region,
-        [this, &snapshot, length, size = get_size()](
-            terminalpp::element &elem,
-            terminalpp::coordinate_type column,  // NOLINT
-            terminalpp::coordinate_type row) {
-            if (column + pimpl_->offset_ < length)
-            {
-                elem = pimpl_->secret_
-                         ? terminalpp::element{'*'}
-                         : snapshot->content_[column + pimpl_->offset_];
-            }
-            else if (column < size.width_)
-            {
-                elem = ' ';
-            }
+    detail::draw_document(
+        surface, region, [this, &snapshot, length](auto column, auto) {
+            auto index = column + pimpl_->offset_;
+            if (index >= length) return terminalpp::element{' '};
+            return pimpl_->secret_ ? terminalpp::element{'*'}
+                                   : snapshot->content_[index];
         });
 }
 

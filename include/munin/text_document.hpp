@@ -20,7 +20,7 @@ struct text_state
 };
 
 //* =========================================================================
-/// \brief Writable single-line text shared independently of editor carets.
+/// \brief Writable text shared independently of editor carets.
 /// Operations run on the host UI context. Nested writes wait for all
 /// observers of the current snapshot before applying to the latest state.
 //* =========================================================================
@@ -43,12 +43,13 @@ public:
     void erase(text_index position);
 
 protected:
-    explicit text_document(std::size_t limit);
+    explicit text_document(std::size_t limit, bool multiline = false);
     /// Install the new snapshot before synchronously notifying observers once.
     virtual void do_publish(text_state next) = 0;
 
 private:
     friend class line_edit;
+    friend class text_area;
     bool commit(detail::text_change &change);
     void apply(detail::text_change change);
     [[nodiscard]] detail::text_change const *current_change() const;
@@ -57,4 +58,7 @@ private:
 };
 MUNIN_EXPORT std::shared_ptr<text_document> make_text_document(
     terminalpp::string const &text = {}, std::size_t limit = 0);
+/// Unbounded styled text including explicit line breaks.
+MUNIN_EXPORT std::shared_ptr<text_document> make_multiline_text_document(
+    terminalpp::string const &text = {});
 }  // namespace munin

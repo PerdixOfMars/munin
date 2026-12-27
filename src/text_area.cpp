@@ -1,14 +1,15 @@
 #include "munin/text_area.hpp"
 
-#include "munin/render_surface.hpp"
+#include "document_view.hpp"
+#include "text_change.hpp"
 
-#include <boost/range/algorithm_ext/insert.hpp>
-#include <terminalpp/algorithm/for_each_in_region.hpp>
+#include <boost/signals2/connection.hpp>
 #include <terminalpp/mouse.hpp>
 #include <terminalpp/virtual_key.hpp>
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 using namespace terminalpp::literals;  // NOLINT
 
@@ -17,136 +18,59 @@ namespace munin {
 // ==========================================================================
 // TEXT_AREA::IMPLEMENTATION STRUCTURE
 // ==========================================================================
-struct text_area::impl
+struct text_area::impl : detail::document_cursor
 {
-    // ======================================================================
-    // CONSTRUCTOR
-    // ======================================================================
-    explicit impl(text_area &self) : self_(self)
+    impl(text_area &self, std::shared_ptr<text_document> document)
+      : self_(self), document_(std::move(document))
     {
-        laid_out_text_.emplace_back();
+        if (!document_)
+            throw std::invalid_argument("Cannot bind a null text document");
+        connection_ = document_->observe([this] { refresh(); });
+        layout_text();
     }
-
-    // ======================================================================
-    // GET_PREFERRED_SIZE
-    // ======================================================================
-    auto get_preferred_size()
+    auto get_preferred_size() const
     {
-        return terminalpp::extent{
-            width_,
-            std::max(
-                static_cast<terminalpp::coordinate_type>(1),
-                static_cast<terminalpp::coordinate_type>(
-                    laid_out_text_.size()))};
+        return terminalpp::extent{width_, layout_.height()};
     }
-
-    // ======================================================================
-    // GET_LENGTH
-    // ======================================================================
-    [[nodiscard]] auto get_length() const
+    auto get_length() const
     {
-        return static_cast<text_area::text_index>(text_.size());
+        return static_cast<text_index>(document_->snapshot()->content_.size());
     }
-
-    // ======================================================================
-    // GET_CARET_POSITION
-    // ======================================================================
-    [[nodiscard]] auto get_caret_position() const
+    auto get_caret_position() const
     {
         return caret_position_;
     }
-
-    // ======================================================================
-    // SET_CARET_POSITION
-    // ======================================================================
-    void set_caret_position(text_area::text_index position)
-    {
-        caret_position_ = std::clamp(position, 0, get_length());
-        update_cursor_position();
-    }
-
-    // ======================================================================
-    // GET_CURSOR_POSITION
-    // ======================================================================
-    [[nodiscard]] auto get_cursor_position() const
+    auto get_cursor_position() const
     {
         return cursor_position_;
     }
-
-    // ======================================================================
-    // SET_CURSOR_POSITION
-    // ======================================================================
-    void set_cursor_position(terminalpp::point const &position)
+    void set_caret_position(text_index index)
     {
-        cursor_position_ = clamp_cursor_position(position);
-        update_caret_position();
-        self_.on_cursor_position_changed();
+        seek(index, get_length());
+        update_cursor_position();
     }
-
-    // ======================================================================
-    // INSERT_TEXT
-    // ======================================================================
+    void set_cursor_position(terminalpp::point position)
+    {
+        set_caret_position(layout_.position_at(position, width_));
+    }
     void insert_text(terminalpp::string const &text)
     {
-        auto const new_caret_position =
-            static_cast<text_area::text_index>(get_length() + text.size());
-
-        boost::insert(text_, text_.begin() + caret_position_, text);
-        layout_text();
-
-        set_caret_position(new_caret_position);
-
-        self_.on_preferred_size_changed();
-        self_.on_redraw({
-            {{}, self_.get_size()}
-        });
+        insert_at(text, caret_position_);
     }
-
-    // ======================================================================
-    // INSERT_TEXT
-    // ======================================================================
-    void insert_text(
-        terminalpp::string const &text, text_area::text_index position)
+    void insert_text(terminalpp::string const &text, text_index position)
     {
-        boost::insert(text_, text_.begin() + position, text);
-        layout_text();
-
-        self_.on_preferred_size_changed();
-        self_.on_redraw({
-            {{}, self_.get_size()}
-        });
+        document_->insert(position, text);
     }
-
-    // ======================================================================
-    // GET_TEXT
-    // ======================================================================
-    [[nodiscard]] auto get_text() const
+    auto get_text() const
     {
-        return text_;
+        return document_->snapshot()->content_;
     }
-
-    // ======================================================================
-    // DRAW
-    // ======================================================================
     void draw(render_surface &surface, terminalpp::rectangle const &region)
     {
-        terminalpp::for_each_in_region(
-            surface,
-            region,
-            [this](
-                terminalpp::element &elem,
-                terminalpp::coordinate_type column,
-                terminalpp::coordinate_type row) {
-                elem = (laid_out_text_.size() > row
-                        && laid_out_text_[row].size() > column)
-                         ? laid_out_text_[row][column]
-                         : ' ';
-            });
+        detail::draw_document(surface, region, [this](auto x, auto y) {
+            return layout_.cell(x, y);
+        });
     }
-
-    // ======================================================================
-    // EVENT
-    // ======================================================================
     void event(std::any const &ev, event_context & /*context*/)
     {
         if (auto const *mouse_event =
@@ -182,141 +106,33 @@ private:
     // ======================================================================
     void layout_text()
     {
-        laid_out_text_.clear();
-        laid_out_text_.emplace_back();
-
-        bool wrap = false;
-
-        for (auto const &ch : text_)
-        {
-            bool const wrapped = std::exchange(wrap, false);
-
-            if (ch.glyph_.character_ == '\n')
-            {
-                // If we just wrapped a line, then absorb this newline.
-                if (!wrapped)
-                {
-                    laid_out_text_.emplace_back();
-                }
-            }
-            else
-            {
-                laid_out_text_.back() += ch;
-            }
-
-            if (laid_out_text_.back().size() == width_)
-            {
-                wrap = true;
-                laid_out_text_.emplace_back();
-            }
-        }
+        layout_.reflow(document_->snapshot()->content_, width_);
     }
-
-    // ======================================================================
-    // CLAMP_CURSOR_POSITION
-    // ======================================================================
-    terminalpp::point clamp_cursor_position(terminalpp::point position)
-    {
-        // Fit the requested cursor position with the bounds of the laid
-        // out text.
-        position.y_ = std::clamp(
-            position.y_,
-            terminalpp::coordinate_type{0},
-            static_cast<terminalpp::coordinate_type>(
-                laid_out_text_.size() - 1));
-        position.x_ = std::clamp(
-            position.x_,
-            terminalpp::coordinate_type{0},
-            std::min(
-                static_cast<terminalpp::coordinate_type>(
-                    std::max(width_ - 1, 0)),
-                static_cast<terminalpp::coordinate_type>(
-                    laid_out_text_[position.y_].size())));
-
-        return position;
-    }
-
-    // ======================================================================
-    // ADVANCE_CURSOR
-    // ======================================================================
-    auto advance_cursor(
-        terminalpp::point cursor,
-        terminalpp::element const element_under_caret,
-        terminalpp::coordinate_type const width,
-        bool &wrap)
-    {
-        auto const wrapped = std::exchange(wrap, false);
-
-        if (element_under_caret == '\n')
-        {
-            if (!wrapped)
-            {
-                cursor.x_ = 0;
-                ++cursor.y_;
-            }
-        }
-        else if ((cursor.x_ + 1) == width)
-        {
-            cursor.x_ = 0;
-            ++cursor.y_;
-            wrap = true;
-        }
-        else
-        {
-            ++cursor.x_;
-        }
-
-        return cursor;
-    }
-
-    // ======================================================================
-    // UPDATE_CURSOR_POSITION
-    // ======================================================================
     void update_cursor_position()
     {
-        cursor_position_ = {0, 0};
-        bool wrapped = false;
-
-        for (text_area::text_index index = 0; index < caret_position_; ++index)
-        {
-            cursor_position_ =
-                advance_cursor(cursor_position_, text_[index], width_, wrapped);
-        }
-
+        cursor_position_ = layout_.location_of(caret_position_, width_);
         self_.on_cursor_position_changed();
     }
-
-    // ======================================================================
-    // UPDATE_CARET_POSITION
-    // ======================================================================
-    void update_caret_position()
+    void refresh()
     {
-        auto current_position = terminalpp::point{};
-        auto wrapped = false;
-        caret_position_ = 0;
-
-        auto const &wrapped_newline_is_under_cursor = [&]() {
-            return wrapped && caret_position_ < text_.size()
-                && text_[caret_position_] == '\n';
-        };
-
-        while (current_position != cursor_position_)
-        {
-            current_position = advance_cursor(
-                current_position, text_[caret_position_], width_, wrapped);
-
-            ++caret_position_;
-        }
-
-        if (wrapped_newline_is_under_cursor())
-        {
-            ++caret_position_;
-        }
+        layout_text();
+        auto change = document_->current_change();
+        auto position = change && change->origin_ == origin_ ? change->position_
+                                                             : caret_position_;
+        seek(position, get_length());
+        auto next = layout_.location_of(caret_position_, width_);
+        if (std::exchange(cursor_position_, next) != next)
+            self_.on_cursor_position_changed();
+        self_.on_preferred_size_changed();
+        self_.on_redraw({
+            {{}, self_.get_size()}
+        });
     }
-
-    // ======================================================================
-    // HANDLE_MOUSE_EVENT
-    // ======================================================================
+    void insert_at(terminalpp::string const &text, text_index position)
+    {
+        document_->apply(
+            {detail::text_change::insert, position, text, origin_});
+    }
     void handle_mouse_event(terminalpp::mouse::event const &ev)
     {
         self_.set_focus();
@@ -377,10 +193,8 @@ private:
     {
         set_cursor_position(
             {width_,
-             modifiers == terminalpp::vk_modifier::ctrl
-                 ? static_cast<terminalpp::coordinate_type>(
-                       laid_out_text_.size() - 1)
-                 : cursor_position_.y_});
+             modifiers == terminalpp::vk_modifier::ctrl ? layout_.height() - 1
+                                                        : cursor_position_.y_});
     }
 
     // ======================================================================
@@ -388,43 +202,13 @@ private:
     // ======================================================================
     void handle_backspace()
     {
-        if (caret_position_ != 0)
-        {
-            auto const size = self_.get_size();
-
-            text_.erase(
-                text_.begin() + caret_position_ - 1,
-                text_.begin() + caret_position_);
-            set_caret_position(caret_position_ - 1);
-
-            layout_text();
-            self_.on_redraw({
-                {{0, cursor_position_.y_},
-                 {size.width_, size.height_ - cursor_position_.y_}}
-            });
-        }
+        document_->apply(
+            {detail::text_change::backspace, caret_position_, {}, origin_});
     }
-
-    // ======================================================================
-    // HANDLE_ENTER
-    // ======================================================================
     void handle_enter()
     {
-        insert_text("\n"_ts, caret_position_);
-        set_caret_position(caret_position_ + 1);
-
-        layout_text();
-        self_.on_redraw({
-            {{0, cursor_position_.y_},
-             {width_,
-              static_cast<terminalpp::coordinate_type>(
-                  laid_out_text_.size() - cursor_position_.y_)}}
-        });
+        insert_text("\n"_ts);
     }
-
-    // ======================================================================
-    // HANDLE_CONTROL_KEY
-    // ======================================================================
     void handle_control_key(terminalpp::virtual_key const &ev)
     {
         switch (ev.key)
@@ -473,21 +257,10 @@ private:
     // ======================================================================
     void handle_text(terminalpp::byte by)
     {
-        text_.insert(text_.begin() + caret_position_, by);
-        set_caret_position(caret_position_ + 1);
-
-        layout_text();
-        self_.on_redraw({
-            {{0, cursor_position_.y_},
-             {width_,
-              static_cast<terminalpp::coordinate_type>(
-                  laid_out_text_.size() - cursor_position_.y_)}}
-        });
+        terminalpp::string text;
+        text += by;
+        insert_text(text);
     }
-
-    // ======================================================================
-    // HANDLE_KEYPRESS_EVENT
-    // ======================================================================
     void handle_keypress_event(terminalpp::virtual_key const &ev)
     {
         if (terminalpp::is_control_key(ev.key))
@@ -501,18 +274,22 @@ private:
     }
 
     text_area &self_;
-    terminalpp::string text_;
-    terminalpp::coordinate_type width_{0};
-    std::vector<terminalpp::string> laid_out_text_;
-
-    text_area::text_index caret_position_{0};
-    terminalpp::point cursor_position_{0, 0};
+    std::shared_ptr<text_document> document_;
+    std::shared_ptr<detail::edit_origin const> origin_ =
+        std::make_shared<detail::edit_origin>();
+    boost::signals2::scoped_connection connection_;
+    terminalpp::coordinate_type width_ = 0;
+    detail::text_layout layout_;
 };
 
 // ==========================================================================
 // CONSTRUCTOR
 // ==========================================================================
-text_area::text_area() : pimpl_(std::make_unique<impl>(*this))
+text_area::text_area() : text_area(make_multiline_text_document())
+{
+}
+text_area::text_area(std::shared_ptr<text_document> document)
+  : pimpl_(std::make_unique<impl>(*this, std::move(document)))
 {
 }
 
