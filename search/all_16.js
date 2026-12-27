@@ -4,7 +4,7 @@ var searchData=
   ['take_5fsecret_1',['take_secret',['../classmunin_1_1password__edit.html#a81bd5b0492960400b9375c3978d050f6',1,'munin::password_edit']]],
   ['terminal_2',['terminal',['../classmunin_1_1console__application.html#afd225afb0d8f79d3efac41b8270a3fc3',1,'munin::console_application']]],
   ['text_20areas_3',['Text Areas',['../index.html#autotoc_md41',1,'Text Areas'],['../md__2home_2runner_2work_2munin_2munin_2CHANGELOG.html#autotoc_md2',1,'Version 0.4 - Text Areas']]],
-  ['text_5farea_4',['text_area',['../classmunin_1_1text__area.html',1,'munin::text_area'],['../classmunin_1_1text__area.html#a6da4a75aea9cf652c6b8ff6231d45a81',1,'munin::text_area::text_area()']]],
+  ['text_5farea_4',['text_area',['../classmunin_1_1text__area.html',1,'munin::text_area'],['../classmunin_1_1text__area.html#a6da4a75aea9cf652c6b8ff6231d45a81',1,'munin::text_area::text_area()'],['../classmunin_1_1text__area.html#a6cddb5c76bdee48f421a27e14325903f',1,'munin::text_area::text_area(std::shared_ptr&lt; text_document &gt; document)']]],
   ['text_5fdocument_5',['text_document',['../classmunin_1_1text__document.html',1,'munin']]],
   ['text_5fstate_6',['text_state',['../structmunin_1_1text__state.html',1,'munin']]],
   ['the_20basics_7',['The Basics',['../index.html#autotoc_md44',1,'']]],

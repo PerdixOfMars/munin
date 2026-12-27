@@ -1,9 +1,8 @@
 var searchData=
 [
-  ['redraw_5fcomponent_5fat_0',['redraw_component_at',['../classmunin_1_1animator.html#a28c9b99b4bb727f2d5c371163902792f',1,'munin::animator']]],
-  ['redraw_5fcomponents_1',['redraw_components',['../classmunin_1_1animator.html#a51fe511d628b69156612197b129b6701',1,'munin::animator']]],
-  ['remove_5fcomponent_2',['remove_component',['../classmunin_1_1container.html#a45da577fd96d70d39d3abdf3f6eb1bee',1,'munin::container']]],
-  ['render_5fsurface_3',['render_surface',['../classmunin_1_1render__surface.html#a4590c8866d0cd4dfc394eb834dcd1704',1,'munin::render_surface']]],
-  ['repaint_4',['repaint',['../classmunin_1_1window.html#a7ba288ffb1005f640933c395ad0ea57a',1,'munin::window']]],
-  ['replace_5',['replace',['../classmunin_1_1text__document.html#a732147649cf5aea052cc891e0035a947',1,'munin::text_document']]]
+  ['observe_0',['observe',['../classmunin_1_1model.html#a28cb659c179d426fd16626bb87446293',1,'munin::model']]],
+  ['offset_5fby_1',['offset_by',['../classmunin_1_1render__surface.html#a234e8132075470151e91b16423eb8078',1,'munin::render_surface']]],
+  ['operator_28_29_2',['operator()',['../classmunin_1_1layout.html#a2ff428e6a15301323c48f8ecb13ba339',1,'munin::layout']]],
+  ['operator_5b_5d_3',['operator[]',['../classmunin_1_1render__surface.html#a53003fea8d98bfd168ba3c2c1f069d34',1,'munin::render_surface']]],
+  ['overflowed_4',['overflowed',['../classmunin_1_1line__edit.html#ad0cf2622168f6e579498db16deb88420',1,'munin::line_edit']]]
 ];

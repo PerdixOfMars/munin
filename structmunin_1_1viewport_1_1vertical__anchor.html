@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Munin: munin::scrolling_lines::line Struct Reference</title>
+<title>Munin: munin::viewport::vertical_anchor Struct Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;0.8.2.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;0.9.0.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -72,27 +72,31 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><b>munin</b></li><li class="navelem"><a href="classmunin_1_1scrolling__lines.html">scrolling_lines</a></li><li class="navelem"><a href="structmunin_1_1scrolling__lines_1_1line.html">line</a></li>  </ul>
+<li class="navelem"><b>munin</b></li><li class="navelem"><a href="classmunin_1_1viewport.html">viewport</a></li><li class="navelem"><a href="structmunin_1_1viewport_1_1vertical__anchor.html">vertical_anchor</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div id="doc-content">
 <div class="header">
   <div class="summary">
-<a href="#pub-attribs">Public Attributes</a> &#124;
-<a href="structmunin_1_1scrolling__lines_1_1line-members.html">List of all members</a>  </div>
-  <div class="headertitle"><div class="title">munin::scrolling_lines::line Struct Reference</div></div>
+<a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="structmunin_1_1viewport_1_1vertical__anchor-members.html">List of all members</a>  </div>
+  <div class="headertitle"><div class="title">munin::viewport::vertical_anchor Struct Reference<span class="mlabels"><span class="mlabel abstract">abstract</span></span></div></div>
 </div><!--header-->
 <div class="contents">
+
+<p><code>#include &lt;<a class="el" href="viewport_8hpp_source.html">viewport.hpp</a>&gt;</code></p>
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
-Public Attributes</h2></td></tr>
-<tr class="memitem:a4b9effa60aa9095f1897dfad6eeed4b3" id="r_a4b9effa60aa9095f1897dfad6eeed4b3"><td class="memItemLeft" align="right" valign="top"><a id="a4b9effa60aa9095f1897dfad6eeed4b3" name="a4b9effa60aa9095f1897dfad6eeed4b3"></a>
-<a class="el" href="structmunin_1_1scrolling__lines_1_1source__position.html">source_position</a>&#160;</td><td class="memItemRight" valign="bottom"><b>offset</b></td></tr>
-<tr class="memitem:aaed28d054227f319fc6e39612ddd9b53" id="r_aaed28d054227f319fc6e39612ddd9b53"><td class="memItemLeft" align="right" valign="top"><a id="aaed28d054227f319fc6e39612ddd9b53" name="aaed28d054227f319fc6e39612ddd9b53"></a>
-terminalpp::string&#160;</td><td class="memItemRight" valign="bottom"><b>cells</b></td></tr>
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a64aa6dd5d8715dc19674f40dadbc9a6b" id="r_a64aa6dd5d8715dc19674f40dadbc9a6b"><td class="memItemLeft" align="right" valign="top"><a id="a64aa6dd5d8715dc19674f40dadbc9a6b" name="a64aa6dd5d8715dc19674f40dadbc9a6b"></a>
+virtual void&#160;</td><td class="memItemRight" valign="bottom"><b>remember</b> (terminalpp::coordinate_type offset)=0</td></tr>
+<tr class="memitem:a312f21319791d6a7dc6a4e415d0f4123" id="r_a312f21319791d6a7dc6a4e415d0f4123"><td class="memItemLeft" align="right" valign="top"><a id="a312f21319791d6a7dc6a4e415d0f4123" name="a312f21319791d6a7dc6a4e415d0f4123"></a>
+virtual terminalpp::coordinate_type&#160;</td><td class="memItemRight" valign="bottom"><b>resolve</b> () const =0</td></tr>
 </table>
-<hr/>The documentation for this struct was generated from the following file:<ul>
-<li>/home/runner/work/munin/munin/include/munin/<a class="el" href="scrolling__lines_8hpp_source.html">scrolling_lines.hpp</a></li>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Preserve a source passage across layout changes. Only explicit range movement changes the request. resolve() may return an unclamped offset. </p>
+</div><hr/>The documentation for this struct was generated from the following file:<ul>
+<li>/home/runner/work/munin/munin/include/munin/<a class="el" href="viewport_8hpp_source.html">viewport.hpp</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

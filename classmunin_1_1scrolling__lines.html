@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;0.8.2.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;0.9.0.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -81,6 +81,7 @@ $(function() {
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-attribs">Public Attributes</a> &#124;
+<a href="#pro-types">Protected Types</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="classmunin_1_1scrolling__lines-members.html">List of all members</a>  </div>
@@ -102,8 +103,7 @@ Inheritance diagram for munin::scrolling_lines:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:source_5Fposition" id="r_source_5Fposition"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmunin_1_1scrolling__lines_1_1source__position.html">source_position</a></td></tr>
-<tr class="memitem:line" id="r_line"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmunin_1_1scrolling__lines_1_1line.html">line</a></td></tr>
+<tr class="memitem:impl" id="r_impl"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><b>impl</b></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -199,6 +199,13 @@ boost::signals2::signal&lt; void()&gt;&#160;</td><td class="memItemRight" valign
 boost::signals2::signal&lt; void()&gt;&#160;</td><td class="memItemRight" valign="bottom"><b>on_cursor_position_changed</b></td></tr>
 <tr class="memdesc:a004a1740bc58ab00c559ee3b6a46a5c7 inherit pub_attribs_classmunin_1_1component"><td class="mdescLeft">&#160;</td><td class="mdescRight">Connect to this signal in order to receive notifications about when the component's cursor position changes. <br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-types" class="groupheader"><a id="pro-types" name="pro-types"></a>
+Protected Types</h2></td></tr>
+<tr class="memitem:ab85dd1dd5f2a6c46d20812b4af0652fe" id="r_ab85dd1dd5f2a6c46d20812b4af0652fe"><td class="memItemLeft" align="right" valign="top"><a id="ab85dd1dd5f2a6c46d20812b4af0652fe" name="ab85dd1dd5f2a6c46d20812b4af0652fe"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>line</b> = detail::line</td></tr>
+<tr class="memitem:a3fc19dd60c9b56078cd7fbf2b9541d88" id="r_a3fc19dd60c9b56078cd7fbf2b9541d88"><td class="memItemLeft" align="right" valign="top"><a id="a3fc19dd60c9b56078cd7fbf2b9541d88" name="a3fc19dd60c9b56078cd7fbf2b9541d88"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>source_position</b> = detail::source_position</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:ab4af176fdb6c1961a2ca795dc807b430" id="r_ab4af176fdb6c1961a2ca795dc807b430"><td class="memItemLeft" align="right" valign="top"><a id="ab4af176fdb6c1961a2ca795dc807b430" name="ab4af176fdb6c1961a2ca795dc807b430"></a>
@@ -251,7 +258,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>can_receive_focus</b>
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:a9ed0ab25926ee5782cfd9218b6464abe" id="r_a9ed0ab25926ee5782cfd9218b6464abe"><td class="memItemLeft" align="right" valign="top"><a id="a9ed0ab25926ee5782cfd9218b6464abe" name="a9ed0ab25926ee5782cfd9218b6464abe"></a>
-std::vector&lt; <a class="el" href="structmunin_1_1scrolling__lines_1_1line.html">line</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>lines_</b></td></tr>
+std::vector&lt; line &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>lines_</b></td></tr>
 <tr class="memitem:a1bb0de23df6aeab13a91c5055890f631" id="r_a1bb0de23df6aeab13a91c5055890f631"><td class="memItemLeft" align="right" valign="top"><a id="a1bb0de23df6aeab13a91c5055890f631" name="a1bb0de23df6aeab13a91c5055890f631"></a>
 terminalpp::string&#160;</td><td class="memItemRight" valign="bottom"><b>header_</b></td></tr>
 </table>
@@ -284,7 +291,7 @@ terminalpp::string&#160;</td><td class="memItemRight" valign="bottom"><b>header_
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>/home/runner/work/munin/munin/include/munin/<a class="el" href="scrolling__lines_8hpp_source.html">scrolling_lines.hpp</a></li>
-<li>/home/runner/work/munin/munin/src/<b>wrapped_text.cpp</b></li>
+<li>/home/runner/work/munin/munin/src/<b>scrolling_lines.cpp</b></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;0.8.2.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;0.9.0.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -124,12 +124,13 @@ $(function() {
   <tr class="even"><td class="entry"><a class="el" href="classmunin_1_1component.html#ade25316d7ae06bb295cc8cb53ce5149b">set_model</a>(std::shared_ptr&lt; model_base const &gt; source)</td><td class="entry"><a class="el" href="classmunin_1_1component.html">munin::component</a></td><td class="entry"></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classmunin_1_1component.html#a171cff652c3a276a182901412ef5e376">set_position</a>(terminalpp::point const &amp;position)</td><td class="entry"><a class="el" href="classmunin_1_1component.html">munin::component</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classmunin_1_1component.html#a1c41d4901b62df7c1058d637e5eb4ed0">set_size</a>(terminalpp::extent const &amp;size)</td><td class="entry"><a class="el" href="classmunin_1_1component.html">munin::component</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classmunin_1_1viewport.html#aa4ec9e59f88846e2896147c39148e9d2">set_vertical_range</a>(std::shared_ptr&lt; bounded_range &gt; range)</td><td class="entry"><a class="el" href="classmunin_1_1viewport.html">munin::viewport</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classmunin_1_1component.html#ab65e6b13641abb63bd57956bf9222ce4">to_json</a>() const</td><td class="entry"><a class="el" href="classmunin_1_1component.html">munin::component</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classmunin_1_1viewport.html#a546b2a7a9cf449c757b1b8bc47521239">viewport</a>(std::shared_ptr&lt; component &gt; tracked_component)</td><td class="entry"><a class="el" href="classmunin_1_1viewport.html">munin::viewport</a></td><td class="entry"><span class="mlabel">explicit</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classmunin_1_1viewport.html#a6aafa01c0d568df910a987664ff558da">viewport</a>(std::shared_ptr&lt; component &gt; tracked_component, std::unique_ptr&lt; resize_strategy &gt; strategy)</td><td class="entry"><a class="el" href="classmunin_1_1viewport.html">munin::viewport</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classmunin_1_1component.html#a0dc440582ea085062eac7ce25ae1bfe4">~component</a>()=default</td><td class="entry"><a class="el" href="classmunin_1_1component.html">munin::component</a></td><td class="entry"><span class="mlabel">virtual</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classmunin_1_1viewport.html#a1d84216c62a31dd44501ef06ee9c72aa">~viewport</a>() override</td><td class="entry"><a class="el" href="classmunin_1_1viewport.html">munin::viewport</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classmunin_1_1viewport.html#abb63d215089fb76e99d9cdb58cb71098">set_vertical_anchor</a>(std::unique_ptr&lt; vertical_anchor &gt; anchor)</td><td class="entry"><a class="el" href="classmunin_1_1viewport.html">munin::viewport</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classmunin_1_1viewport.html#aa4ec9e59f88846e2896147c39148e9d2">set_vertical_range</a>(std::shared_ptr&lt; bounded_range &gt; range)</td><td class="entry"><a class="el" href="classmunin_1_1viewport.html">munin::viewport</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classmunin_1_1component.html#ab65e6b13641abb63bd57956bf9222ce4">to_json</a>() const</td><td class="entry"><a class="el" href="classmunin_1_1component.html">munin::component</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classmunin_1_1viewport.html#a546b2a7a9cf449c757b1b8bc47521239">viewport</a>(std::shared_ptr&lt; component &gt; tracked_component)</td><td class="entry"><a class="el" href="classmunin_1_1viewport.html">munin::viewport</a></td><td class="entry"><span class="mlabel">explicit</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classmunin_1_1viewport.html#a6aafa01c0d568df910a987664ff558da">viewport</a>(std::shared_ptr&lt; component &gt; tracked_component, std::unique_ptr&lt; resize_strategy &gt; strategy)</td><td class="entry"><a class="el" href="classmunin_1_1viewport.html">munin::viewport</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classmunin_1_1component.html#a0dc440582ea085062eac7ce25ae1bfe4">~component</a>()=default</td><td class="entry"><a class="el" href="classmunin_1_1component.html">munin::component</a></td><td class="entry"><span class="mlabel">virtual</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classmunin_1_1viewport.html#a1d84216c62a31dd44501ef06ee9c72aa">~viewport</a>() override</td><td class="entry"><a class="el" href="classmunin_1_1viewport.html">munin::viewport</a></td><td class="entry"></td></tr>
 </table></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
