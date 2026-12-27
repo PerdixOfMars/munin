@@ -1,10 +1,11 @@
 #include "munin/scrolling_lines.hpp"
 
 #include "document_view.hpp"
+#include "munin/compass_layout.hpp"
+#include "munin/view.hpp"
 #include "munin/viewport.hpp"
 
 #include <boost/numeric/conversion/cast.hpp>
-#include <boost/scope_exit.hpp>
 #include <boost/signals2/shared_connection_block.hpp>
 #include <terminalpp/virtual_key.hpp>
 
@@ -34,6 +35,19 @@ private:
     detail::document_view<Layout const &> view_;
 };
 
+struct heading_layout
+{
+    terminalpp::string const &cells_;
+    int height() const
+    {
+        return cells_.empty() ? 0 : 1;
+    }
+    terminalpp::element cell(std::size_t x, int) const
+    {
+        return x < cells_.size() ? cells_[x] : terminalpp::element{' '};
+    }
+};
+
 template <class Layout, class Position>
 struct passage_anchor final : viewport::vertical_anchor
 {
@@ -60,9 +74,15 @@ struct scrolling_lines::impl
     using layout = detail::document_layout<line>;
     explicit impl(scrolling_lines &self)
       : layout_(self.lines_),
+        heading_{self.header_},
         body_(make_viewport(
             std::make_shared<document_component<layout>>(layout_),
-            make_vertical_viewport_resize_strategy()))
+            make_vertical_viewport_resize_strategy())),
+        content_(view(
+            make_compass_layout(),
+            std::make_shared<document_component<heading_layout>>(heading_),
+            compass_layout::heading::north,
+            body_))
     {
         body_->set_vertical_anchor(
             std::make_unique<passage_anchor<layout, source_position>>(
@@ -74,8 +94,10 @@ struct scrolling_lines::impl
         });
     }
     layout layout_;
+    heading_layout heading_;
     source_position requested_;
     std::shared_ptr<viewport> body_;
+    std::shared_ptr<container> content_;
     boost::signals2::scoped_connection redraw_;
 };
 
@@ -111,14 +133,13 @@ void scrolling_lines::reflow()
     if (size.width_ > 0 && size.height_ > 0)
     {
         layout_lines(static_cast<std::size_t>(size.width_));
-        if (!header_.empty()) --body.height_;
     }
     else
         body = {};
     {
         // The complete reflow below already invalidates heading and body.
         boost::signals2::shared_connection_block block(pimpl_->redraw_);
-        pimpl_->body_->set_size(body);
+        pimpl_->content_->set_size(body);
     }
     on_redraw({
         {{}, size}
@@ -181,32 +202,6 @@ void scrolling_lines::do_event(std::any const &event, event_context &context)
 void scrolling_lines::do_draw(
     render_surface &surface, terminalpp::rectangle const &region) const
 {
-    if (region.size_.height_ == 0) return;
-    if (header_.empty()) return pimpl_->body_->draw(surface, region);
-    auto body = region;
-    if (body.origin_.y_ == 0)
-    {
-        detail::draw_document(
-            surface,
-            {
-                {region.origin_.x_,   0},
-                {region.size_.width_, 1}
-        },
-            [this](auto x, auto) {
-                return static_cast<std::size_t>(x) < header_.size()
-                         ? header_[x]
-                         : terminalpp::element{' '};
-            });
-        --body.size_.height_;
-    }
-    else
-        --body.origin_.y_;
-    if (body.size_.height_ <= 0) return;
-    surface.offset_by({0, 1});
-    BOOST_SCOPE_EXIT_ALL(&surface)
-    {
-        surface.offset_by({0, -1});
-    };
-    pimpl_->body_->draw(surface, body);
+    pimpl_->content_->draw(surface, region);
 }
 }  // namespace munin
