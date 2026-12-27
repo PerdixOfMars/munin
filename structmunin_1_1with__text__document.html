@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;0.9.0.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;0.10.0.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -88,7 +88,7 @@ $(function() {
 <p>Bind a writable document while preserving the concrete editor type.  
  <a href="#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="edit_8hpp_source.html">edit.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="text__document_8hpp_source.html">text_document.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -97,15 +97,15 @@ std::shared_ptr&lt; <a class="el" href="classmunin_1_1text__document.html">text_
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
-<tr class="memitem:a089f34bab6ea59694d4a75ae62d2d8d5" id="r_a089f34bab6ea59694d4a75ae62d2d8d5"><td class="memTemplParams" colspan="2"><a id="a089f34bab6ea59694d4a75ae62d2d8d5" name="a089f34bab6ea59694d4a75ae62d2d8d5"></a>
+<tr class="memitem:afb6678455994a4aa8dae33f15ddd9d33" id="r_afb6678455994a4aa8dae33f15ddd9d33"><td class="memTemplParams" colspan="2"><a id="afb6678455994a4aa8dae33f15ddd9d33" name="afb6678455994a4aa8dae33f15ddd9d33"></a>
 template&lt;typename Editor&gt; <br />
-requires std::derived_from&lt;Editor, <a class="el" href="classmunin_1_1edit.html">edit</a>&gt;</td></tr>
-<tr class="memitem:a089f34bab6ea59694d4a75ae62d2d8d5 template"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; Editor &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>operator|</b> (std::shared_ptr&lt; Editor &gt; const &amp;field, <a class="el" href="structmunin_1_1with__text__document.html">with_text_document</a> const &amp;binding)</td></tr>
+requires ( std::derived_from&lt;Editor, <a class="el" href="classmunin_1_1edit.html">edit</a>&gt; || std::derived_from&lt;Editor, <a class="el" href="classmunin_1_1text__area.html">text_area</a>&gt;)</td></tr>
+<tr class="memitem:afb6678455994a4aa8dae33f15ddd9d33 template"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt; Editor &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>operator|</b> (std::shared_ptr&lt; Editor &gt; const &amp;field, <a class="el" href="structmunin_1_1with__text__document.html">with_text_document</a> const &amp;binding)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Bind a writable document while preserving the concrete editor type. </p>
 </div><hr/>The documentation for this struct was generated from the following file:<ul>
-<li>/home/runner/work/munin/munin/include/munin/<a class="el" href="edit_8hpp_source.html">edit.hpp</a></li>
+<li>/home/runner/work/munin/munin/include/munin/<a class="el" href="text__document_8hpp_source.html">text_document.hpp</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

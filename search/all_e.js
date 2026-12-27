@@ -4,6 +4,6 @@ var searchData=
   ['implementing_20a_20source_1',['Implementing a source',['../dir_93d24817cd5ba383225a43b6d7007d62.html#autotoc_md19',1,'']]],
   ['insert_2',['insert',['../classmunin_1_1text__document.html#a2cac3718564ba6794de8b75cbc3c0dea',1,'munin::text_document']]],
   ['insert_5ftext_3',['insert_text',['../classmunin_1_1line__edit.html#ae81f7b8dd958074b361c931aa51ba230',1,'munin::line_edit::insert_text()'],['../classmunin_1_1text__area.html#a547d625dca32b3e15e4d440e1714a245',1,'munin::text_area::insert_text(terminalpp::string const &amp;text)'],['../classmunin_1_1text__area.html#a1a4959965e28b08e7e27ecf248dc04f7',1,'munin::text_area::insert_text(terminalpp::string const &amp;text, text_index position)']]],
-  ['install_20from_20source_4',['Build And Install (From Source)',['../index.html#autotoc_md33',1,'']]],
-  ['installed_20package_5',['Consume From CMake (Installed Package)',['../index.html#autotoc_md36',1,'']]]
+  ['install_20from_20source_4',['Build And Install (From Source)',['../index.html#autotoc_md34',1,'']]],
+  ['installed_20package_5',['Consume From CMake (Installed Package)',['../index.html#autotoc_md37',1,'']]]
 ];
