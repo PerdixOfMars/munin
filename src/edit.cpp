@@ -1,10 +1,9 @@
 #include "munin/edit.hpp"
 
-#include "document_view.hpp"
+#include "editor_view.hpp"
 #include "text_change.hpp"
 #include "munin/render_surface.hpp"
 
-#include <boost/signals2/connection.hpp>
 #include <terminalpp/mouse.hpp>
 #include <terminalpp/virtual_key.hpp>
 

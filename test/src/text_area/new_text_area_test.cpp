@@ -291,6 +291,7 @@ TEST_F(
         },
         canvas_);
 }
+
 TEST(
     shared_text_areas, keep_independent_layouts_and_carets_on_the_same_document)
 {
@@ -313,10 +314,12 @@ TEST(
     EXPECT_EQ(wide.get_cursor_position(), terminalpp::point{});
     EXPECT_EQ(narrow.get_preferred_size().height_, 1);
 }
+
 TEST(shared_text_areas, reject_a_missing_document)
 {
     EXPECT_THROW(munin::text_area(nullptr), std::invalid_argument);
 }
+
 TEST(shared_text_areas, keep_single_line_input_constraints_separate)
 {
     EXPECT_THROW(
@@ -325,6 +328,7 @@ TEST(shared_text_areas, keep_single_line_input_constraints_separate)
         munin::make_edit_from_document(munin::make_multiline_text_document()),
         std::invalid_argument);
 }
+
 TEST(
     shared_text_areas,
     advance_only_the_initiating_view_and_release_detached_views)
@@ -348,4 +352,24 @@ TEST(
     remaining.set_size({0, 0});
     remaining.set_size({1, 1});
     EXPECT_EQ(remaining.get_cursor_position(), (terminalpp::point{0, 4}));
+}
+
+TEST(
+    shared_text_areas,
+    keep_an_insertion_before_a_wrapped_newline_at_the_same_visual_location)
+{
+    auto doc = munin::make_multiline_text_document("ab\nc"_ts);
+    munin::text_area editor(doc);
+    editor.set_size({2, 3});
+    editor.set_caret_position(2);
+    EXPECT_EQ(editor.get_cursor_position(), (terminalpp::point{0, 1}));
+    editor.set_cursor_position({0, 1});
+    EXPECT_EQ(editor.get_caret_position(), 3);
+    editor.set_size({4, 3});
+    EXPECT_EQ(editor.get_cursor_position(), (terminalpp::point{0, 1}));
+    editor.set_caret_position(2);
+    EXPECT_EQ(editor.get_cursor_position(), (terminalpp::point{2, 0}));
+    editor.insert_text("!"_ts);
+    EXPECT_EQ(editor.get_text(), "ab!\nc"_ts);
+    EXPECT_EQ(editor.get_caret_position(), 3);
 }

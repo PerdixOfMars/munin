@@ -207,6 +207,7 @@ target_sources(munin
         src/scrolling_lines.cpp
         src/table.cpp
         src/document_view.hpp
+        src/editor_view.hpp
         src/text_change.hpp
         src/text_document.cpp
         src/text_area.cpp

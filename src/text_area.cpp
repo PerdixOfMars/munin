@@ -1,9 +1,8 @@
 #include "munin/text_area.hpp"
 
-#include "document_view.hpp"
+#include "editor_view.hpp"
 #include "text_change.hpp"
 
-#include <boost/signals2/connection.hpp>
 #include <terminalpp/mouse.hpp>
 #include <terminalpp/virtual_key.hpp>
 
