@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <deque>
+#include <limits>
 
 namespace munin {
 namespace {
@@ -166,6 +167,11 @@ void text_document::clear()
 void text_document::insert(text_index position, terminalpp::string const &text)
 {
     apply({detail::text_change::insert, position, text});
+}
+
+void text_document::append(terminalpp::string const &text)
+{
+    insert(std::numeric_limits<text_index>::max(), text);
 }
 
 void text_document::backspace(text_index position)

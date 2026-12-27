@@ -39,6 +39,8 @@ public:
     void replace(terminalpp::string const &text);
     /// Empty every bound view without disconnecting any of them.
     void clear();
+    /// Insert at the end when this operation reaches the front of the queue.
+    void append(terminalpp::string const &text);
     /// Insert elements according to the document's input rules at a position
     /// clamped to the retained text.
     void insert(text_index position, terminalpp::string const &text);
