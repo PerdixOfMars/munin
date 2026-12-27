@@ -11,10 +11,10 @@
 namespace munin {
 namespace {
 template <class Layout>
-class document_view final : public basic_component
+class document_component final : public basic_component
 {
 public:
-    explicit document_view(Layout const &layout) : layout_(layout)
+    explicit document_component(Layout const &layout) : view_{layout}
     {
     }
 
@@ -23,16 +23,15 @@ private:
     {
         return {
             get_size().width_,
-            boost::numeric_cast<terminalpp::coordinate_type>(layout_.height())};
+            boost::numeric_cast<terminalpp::coordinate_type>(
+                view_.layout_.height())};
     }
     void do_draw(render_surface &surface, terminalpp::rectangle const &region)
         const override
     {
-        detail::draw_document(surface, region, [this](auto x, auto y) {
-            return layout_.cell(x, y);
-        });
+        view_.draw(surface, region);
     }
-    Layout const &layout_;
+    detail::document_view<Layout const &> view_;
 };
 
 template <class Layout, class Position>
@@ -62,7 +61,7 @@ struct scrolling_lines::impl
     explicit impl(scrolling_lines &self)
       : layout_(self.lines_),
         body_(make_viewport(
-            std::make_shared<document_view<layout>>(layout_),
+            std::make_shared<document_component<layout>>(layout_),
             make_vertical_viewport_resize_strategy()))
     {
         body_->set_vertical_anchor(

@@ -18,15 +18,13 @@ namespace munin {
 // ==========================================================================
 // TEXT_AREA::IMPLEMENTATION STRUCTURE
 // ==========================================================================
-struct text_area::impl : detail::document_cursor
+struct text_area::impl : detail::editor_view<detail::text_layout>
 {
-    impl(text_area &self, std::shared_ptr<text_document> document)
-      : self_(self), document_(std::move(document))
+    impl(text_area &self, std::shared_ptr<text_document> document) : self_(self)
     {
-        if (!document_ || !document_->multiline())
-            throw std::invalid_argument(
-                "A text area requires a multiline document");
-        connection_ = document_->observe([this] { refresh(); });
+        bind(std::move(document), true, [this](auto change) {
+            refresh(change);
+        });
         layout_text();
     }
     auto get_preferred_size() const
@@ -36,14 +34,6 @@ struct text_area::impl : detail::document_cursor
     auto get_length() const
     {
         return static_cast<text_index>(document_->snapshot()->content_.size());
-    }
-    auto get_caret_position() const
-    {
-        return caret_position_;
-    }
-    auto get_cursor_position() const
-    {
-        return cursor_position_;
     }
     void set_caret_position(text_index index)
     {
@@ -65,12 +55,6 @@ struct text_area::impl : detail::document_cursor
     auto get_text() const
     {
         return document_->snapshot()->content_;
-    }
-    void draw(render_surface &surface, terminalpp::rectangle const &region)
-    {
-        detail::draw_document(surface, region, [this](auto x, auto y) {
-            return layout_.cell(x, y);
-        });
     }
     void event(std::any const &ev, event_context & /*context*/)
     {
@@ -114,13 +98,10 @@ private:
         cursor_position_ = layout_.location_of(caret_position_, width_);
         self_.on_cursor_position_changed();
     }
-    void refresh()
+    void refresh(detail::text_change const *change)
     {
         layout_text();
-        auto change = document_->current_change();
-        auto position = change && change->origin_ == origin_ ? change->position_
-                                                             : caret_position_;
-        seek(position, get_length());
+        seek(position_after(change), get_length());
         auto next = layout_.location_of(caret_position_, width_);
         if (std::exchange(cursor_position_, next) != next)
             self_.on_cursor_position_changed();
@@ -131,8 +112,7 @@ private:
     }
     void insert_at(terminalpp::string const &text, text_index position)
     {
-        document_->apply(
-            {detail::text_change::insert, position, text, origin_});
+        submit({detail::text_change::insert, position, text});
     }
     void handle_mouse_event(terminalpp::mouse::event const &ev)
     {
@@ -203,8 +183,7 @@ private:
     // ======================================================================
     void handle_backspace()
     {
-        document_->apply(
-            {detail::text_change::backspace, caret_position_, {}, origin_});
+        submit({detail::text_change::backspace, caret_position_});
     }
     void handle_enter()
     {
@@ -275,12 +254,7 @@ private:
     }
 
     text_area &self_;
-    std::shared_ptr<text_document> document_;
-    std::shared_ptr<detail::edit_origin const> origin_ =
-        std::make_shared<detail::edit_origin>();
-    boost::signals2::scoped_connection connection_;
     terminalpp::coordinate_type width_ = 0;
-    detail::text_layout layout_;
 };
 
 // ==========================================================================

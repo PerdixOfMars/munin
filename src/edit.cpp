@@ -5,7 +5,6 @@
 #include "munin/render_surface.hpp"
 
 #include <boost/signals2/connection.hpp>
-#include <terminalpp/algorithm/for_each_in_region.hpp>
 #include <terminalpp/mouse.hpp>
 #include <terminalpp/virtual_key.hpp>
 
@@ -18,7 +17,7 @@ namespace munin {
 // ==========================================================================
 // EDIT::IMPLEMENTATION STRUCTURE
 // ==========================================================================
-struct line_edit::impl : detail::document_cursor
+struct line_edit::impl : detail::editor_view<detail::single_line_layout>
 {
     // ======================================================================
     // CONSTRUCTOR
@@ -29,25 +28,14 @@ struct line_edit::impl : detail::document_cursor
         if (!secret_) document_ = make_text_document({}, limit);
     }
 
-    void bind(std::shared_ptr<text_document> document)
-    {
-        if (!document || document->multiline())
-            throw std::invalid_argument(
-                "A line editor requires a single-line document");
-        auto token = std::make_shared<detail::edit_origin>();
-        auto next =
-            document->observe([this] { refresh(document_->current_change()); });
-        connection_ = std::move(next);
-        document_ = std::move(document);
-        origin_ = std::move(token);
-        limit_ = document_->limit();
-    }
-
     void set_document(std::shared_ptr<text_document> document)
     {
         auto previous = document_->snapshot();
         auto limit = limit_;
-        bind(std::move(document));
+        bind(std::move(document), false, [this](auto change) {
+            refresh(change);
+        });
+        limit_ = document_->limit();
         auto current = document_->snapshot();
         if (previous->content_ != current->content_
             || previous->excess_ != current->excess_)
@@ -82,14 +70,6 @@ struct line_edit::impl : detail::document_cursor
     }
 
     // ======================================================================
-    // GET_CARET_POSITION
-    // ======================================================================
-    [[nodiscard]] line_edit::text_index get_caret_position() const
-    {
-        return caret_position_;
-    }
-
-    // ======================================================================
     // SET_CARET_POSITION
     // ======================================================================
     void set_caret_position(line_edit::text_index position)
@@ -99,29 +79,15 @@ struct line_edit::impl : detail::document_cursor
     }
 
     // ======================================================================
-    // GET_CURSOR_POSITION
-    // ======================================================================
-    [[nodiscard]] terminalpp::point get_cursor_position() const
-    {
-        return cursor_position_;
-    }
-
-    // ======================================================================
     // UPDATE_CURSOR_POSITION
     // ======================================================================
     void update_cursor_position()
     {
-        auto const last_column = std::max(0, self_.get_size().width_ - 1);
-        auto const max_offset = std::max(0, get_length() - last_column);
-        // Preserve the visible range while the caret is still inside it.
-        auto const offset = limit_
-                              ? std::clamp(
-                                    offset_,
-                                    std::max(0, caret_position_ - last_column),
-                                    std::min(caret_position_, max_offset))
-                              : 0;
-        cursor_position_ = {std::min(caret_position_ - offset, last_column), 0};
-        if (std::exchange(offset_, offset) != offset)
+        auto previous = layout_.offset_;
+        layout_.length_ = get_length();
+        cursor_position_ = layout_.location_of(
+            caret_position_, self_.get_size().width_, limit_ != 0);
+        if (layout_.offset_ != previous)
             self_.on_redraw({
                 {{}, self_.get_size()}
             });
@@ -171,10 +137,7 @@ struct line_edit::impl : detail::document_cursor
         }
         if (!secret_)
         {
-            // A legacy callback may detach the editor during publication.
-            auto document = document_;
-            change.origin_ = origin_;
-            document->apply(std::move(change));
+            submit(std::move(change));
             return;
         }
         auto const length = get_length();
@@ -190,13 +153,9 @@ struct line_edit::impl : detail::document_cursor
             self_.on_text_changed();
             return;
         }
-        if (change && change->origin_ == origin_
-            && change->action_ != detail::text_change::erase)
-            set_caret_position(change->position_);
-        else if (
-            !change || change->action_ != detail::text_change::erase
+        if (!change || change->action_ != detail::text_change::erase
             || caret_position_ > get_length())
-            set_caret_position(caret_position_);
+            set_caret_position(position_after(change));
         self_.on_preferred_size_changed();
         self_.on_redraw({
             {{}, self_.get_size()}
@@ -265,7 +224,7 @@ struct line_edit::impl : detail::document_cursor
         {
             set_caret_position(
                 static_cast<line_edit::text_index>(
-                    mouse.position_.x_ + offset_));
+                    layout_.position_at(mouse.position_.x_)));
             self_.set_focus();
         }
     }
@@ -325,10 +284,6 @@ private:
     std::size_t limit_;
     bool secret_;
     text_state secret_text_;
-    std::shared_ptr<text_document> document_;
-    std::shared_ptr<detail::edit_origin const> origin_;
-    boost::signals2::scoped_connection connection_;
-    text_index offset_ = 0;
 };
 
 // ==========================================================================
@@ -432,7 +387,7 @@ terminalpp::point line_edit::do_get_cursor_position() const
 // ==========================================================================
 void line_edit::do_set_cursor_position(terminalpp::point const &position)
 {
-    pimpl_->set_caret_position(position.x_ + pimpl_->offset_);
+    pimpl_->set_caret_position(pimpl_->layout_.position_at(position.x_));
 }
 
 // ==========================================================================
@@ -441,17 +396,13 @@ void line_edit::do_set_cursor_position(terminalpp::point const &position)
 void line_edit::do_draw(
     render_surface &surface, terminalpp::rectangle const &region) const
 {
-    auto snapshot = pimpl_->secret_ ? nullptr : pimpl_->document_->snapshot();
-    auto const length = snapshot
-                          ? static_cast<text_index>(snapshot->content_.size())
-                          : get_length();
-    detail::draw_document(
-        surface, region, [this, &snapshot, length](auto column, auto) {
-            auto index = column + pimpl_->offset_;
-            if (index >= length) return terminalpp::element{' '};
-            return pimpl_->secret_ ? terminalpp::element{'*'}
-                                   : snapshot->content_[index];
-        });
+    auto row = pimpl_->layout_;
+    row.snapshot_ = pimpl_->secret_ ? nullptr : pimpl_->document_->snapshot();
+    row.length_ = row.snapshot_
+                    ? static_cast<text_index>(row.snapshot_->content_.size())
+                    : get_length();
+    detail::document_view<detail::single_line_layout>{std::move(row)}.draw(
+        surface, region);
 }
 
 // ==========================================================================

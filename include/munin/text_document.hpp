@@ -9,7 +9,9 @@
 namespace munin {
 namespace detail {
 struct text_change;
-}
+template <class Layout>
+struct editor_view;
+}  // namespace detail
 //* =========================================================================
 /// \brief Retained elements and number of discarded elements still to undo.
 //* =========================================================================
@@ -52,7 +54,8 @@ protected:
 
 private:
     friend class line_edit;
-    friend class text_area;
+    template <class Layout>
+    friend struct detail::editor_view;
     bool commit(detail::text_change &change);
     void apply(detail::text_change change);
     [[nodiscard]] detail::text_change const *current_change() const;

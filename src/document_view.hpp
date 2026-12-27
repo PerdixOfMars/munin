@@ -1,10 +1,14 @@
 #pragma once
+#include "text_change.hpp"
 #include "munin/render_surface.hpp"
 
+#include <boost/signals2/connection.hpp>
 #include <terminalpp/algorithm/for_each_in_region.hpp>
 #include <terminalpp/string.hpp>
 
 #include <algorithm>
+#include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace munin::detail {
@@ -103,5 +107,94 @@ public:
             std::max(0, width - 1), static_cast<coordinate>(line.cells.size()));
         return line.start + std::clamp(point.x_, 0, last);
     }
+};
+// Every presentation owns its layout. Only the logical content is shared.
+template <class Layout>
+struct document_view
+{
+    Layout layout_;
+    void draw(
+        render_surface &surface, terminalpp::rectangle const &region) const
+    {
+        draw_document(surface, region, [this](auto x, auto y) {
+            return layout_.cell(x, y);
+        });
+    }
+};
+
+// A single row exposes either retained elements or just a mask length.
+struct single_line_layout
+{
+    std::shared_ptr<text_state const> snapshot_;
+    coordinate length_ = 0;
+    coordinate offset_ = 0;
+    terminalpp::element cell(coordinate column, coordinate) const
+    {
+        auto index = column + offset_;
+        if (index >= length_) return terminalpp::element{' '};
+        return snapshot_ ? snapshot_->content_[index]
+                         : terminalpp::element{'*'};
+    }
+    coordinate position_at(coordinate column) const
+    {
+        return column + offset_;
+    }
+    terminalpp::point location_of(
+        coordinate index, coordinate width, bool scrolling)
+    {
+        auto last = std::max(0, width - 1);
+        auto maximum = std::max(0, length_ - last);
+        offset_ = scrolling ? std::clamp(
+                                  offset_,
+                                  std::max(0, index - last),
+                                  std::min(index, maximum))
+                            : 0;
+        return {std::min(index - offset_, last), 0};
+    }
+};
+
+template <class Layout>
+struct editor_view : document_view<Layout>, document_cursor
+{
+    template <class Refresh>
+    void bind(
+        std::shared_ptr<text_document> document,
+        bool multiline,
+        Refresh refresh)
+    {
+        if (!document || document->multiline() != multiline)
+            throw std::invalid_argument(
+                "Document input mode does not match the editor");
+        auto token = std::make_shared<detail::edit_origin>();
+        auto next = document->observe(
+            [this, refresh] { refresh(document_->current_change()); });
+        connection_ = std::move(next);
+        document_ = std::move(document);
+        origin_ = std::move(token);
+    }
+
+    void submit(text_change change)
+    {
+        // An observer can detach its own editor during publication.
+        auto document = document_;
+        change.origin_ = origin_;
+        document->apply(std::move(change));
+    }
+    auto get_caret_position() const
+    {
+        return caret_position_;
+    }
+    auto get_cursor_position() const
+    {
+        return cursor_position_;
+    }
+    auto position_after(text_change const *change) const
+    {
+        return change && change->origin_ == origin_ ? change->position_
+                                                    : caret_position_;
+    }
+    std::shared_ptr<text_document> document_;
+    std::shared_ptr<edit_origin const> origin_;
+    boost::signals2::scoped_connection connection_;
 };
 }  // namespace munin::detail
