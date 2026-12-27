@@ -23,8 +23,9 @@ struct text_area::impl : detail::document_cursor
     impl(text_area &self, std::shared_ptr<text_document> document)
       : self_(self), document_(std::move(document))
     {
-        if (!document_)
-            throw std::invalid_argument("Cannot bind a null text document");
+        if (!document_ || !document_->multiline())
+            throw std::invalid_argument(
+                "A text area requires a multiline document");
         connection_ = document_->observe([this] { refresh(); });
         layout_text();
     }

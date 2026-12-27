@@ -2,6 +2,7 @@
 #include "redraw.hpp"
 #include "text_area_test.hpp"
 
+#include <munin/edit.hpp>
 #include <munin/render_surface.hpp>
 #include <munin/text_document.hpp>
 #include <terminalpp/algorithm/for_each_in_region.hpp>
@@ -315,4 +316,36 @@ TEST(
 TEST(shared_text_areas, reject_a_missing_document)
 {
     EXPECT_THROW(munin::text_area(nullptr), std::invalid_argument);
+}
+TEST(shared_text_areas, keep_single_line_input_constraints_separate)
+{
+    EXPECT_THROW(
+        munin::text_area{munin::make_text_document()}, std::invalid_argument);
+    EXPECT_THROW(
+        munin::make_edit_from_document(munin::make_multiline_text_document()),
+        std::invalid_argument);
+}
+TEST(
+    shared_text_areas,
+    advance_only_the_initiating_view_and_release_detached_views)
+{
+    auto doc = munin::make_multiline_text_document("abcd"_ts);
+    munin::text_area remaining(doc);
+    remaining.set_size({3, 2});
+    remaining.set_caret_position(4);
+    {
+        munin::text_area typing(doc);
+        typing.set_size({2, 3});
+        typing.set_caret_position(1);
+        typing.insert_text("x\n"_ts);
+        EXPECT_EQ(typing.get_caret_position(), 3);
+        EXPECT_EQ(typing.get_cursor_position(), (terminalpp::point{0, 1}));
+        EXPECT_EQ(remaining.get_caret_position(), 4);
+        EXPECT_EQ(remaining.get_cursor_position(), (terminalpp::point{1, 1}));
+    }
+    doc->backspace(3);
+    EXPECT_EQ(remaining.get_text(), "axbcd"_ts);
+    remaining.set_size({0, 0});
+    remaining.set_size({1, 1});
+    EXPECT_EQ(remaining.get_cursor_position(), (terminalpp::point{0, 4}));
 }

@@ -31,8 +31,9 @@ struct line_edit::impl : detail::document_cursor
 
     void bind(std::shared_ptr<text_document> document)
     {
-        if (!document)
-            throw std::invalid_argument("Cannot bind a null text document");
+        if (!document || document->multiline())
+            throw std::invalid_argument(
+                "A line editor requires a single-line document");
         auto token = std::make_shared<detail::edit_origin>();
         auto next =
             document->observe([this] { refresh(document_->current_change()); });

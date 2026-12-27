@@ -22,7 +22,7 @@ public:
     /// \brief Constructor
     //* =====================================================================
     text_area();
-    /// Share content while keeping layout and caret local to this view.
+    /// Share a non-null multiline document with a view-local layout and caret.
     explicit text_area(std::shared_ptr<text_document> document);
 
     //* =====================================================================

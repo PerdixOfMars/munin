@@ -106,6 +106,11 @@ text_document::text_document(std::size_t limit, bool multiline)
 
 text_document::~text_document() = default;
 
+bool text_document::multiline() const
+{
+    return pimpl_->multiline_;
+}
+
 std::size_t text_document::limit() const
 {
     return pimpl_->limit_;

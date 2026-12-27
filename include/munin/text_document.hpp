@@ -29,13 +29,16 @@ class MUNIN_EXPORT text_document : public model<text_state>
 public:
     using text_index = std::int32_t;
     ~text_document() override;
+    /// True for a document accepting explicit line breaks.
+    [[nodiscard]] bool multiline() const;
     /// Zero denotes unbounded input.
     [[nodiscard]] std::size_t limit() const;
     /// Replace the entire value, recomputing excess even for an equal prefix.
     void replace(terminalpp::string const &text);
     /// Empty every bound view without disconnecting any of them.
     void clear();
-    /// Insert printable elements at a position clamped to the retained text.
+    /// Insert elements according to the document's input rules at a position
+    /// clamped to the retained text.
     void insert(text_index position, terminalpp::string const &text);
     /// Undo one excess element, otherwise remove the preceding element.
     void backspace(text_index position);
