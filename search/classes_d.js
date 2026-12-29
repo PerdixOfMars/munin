@@ -5,6 +5,5 @@ var searchData=
   ['paint_5fcanvas_2',['paint_canvas',['../classpaint_1_1paint__canvas.html',1,'paint']]],
   ['paint_5fmodel_3',['paint_model',['../classpaint_1_1paint__model.html',1,'paint']]],
   ['paint_5fpalette_4',['paint_palette',['../classpaint_1_1paint__palette.html',1,'paint']]],
-  ['password_5fedit_5',['password_edit',['../classmunin_1_1password__edit.html',1,'munin']]],
-  ['publication_5fmodel_6',['publication_model',['../classmunin_1_1publication__model.html',1,'munin']]]
+  ['publication_5fmodel_5',['publication_model',['../classmunin_1_1publication__model.html',1,'munin']]]
 ];

@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;0.10.0.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;0.11.0.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -107,7 +107,7 @@ $(function() {
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keyword">mutable</span> boost::signals2::signal&lt;void()&gt; changed_;</div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    std::shared_ptr&lt;T const&gt; do_snapshot()<span class="keyword"> const override</span></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    std::shared_ptr&lt;T const&gt; <a class="code hl_function" href="classmunin_1_1model.html#a8464bd1d02c4786b8ce543022690d26a">do_snapshot</a>()<span class="keyword"> const override</span></div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keyword">    </span>{</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        <span class="keywordflow">return</span> current_;</div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    }</div>
@@ -250,6 +250,7 @@ $(function() {
 <div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>}</div>
 <div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span> </div>
 <div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>}  <span class="comment">// namespace munin</span></div>
+<div class="ttc" id="aclassmunin_1_1model_html_a8464bd1d02c4786b8ce543022690d26a"><div class="ttname"><a href="classmunin_1_1model.html#a8464bd1d02c4786b8ce543022690d26a">munin::model::do_snapshot</a></div><div class="ttdeci">virtual snapshot_type do_snapshot() const =0</div><div class="ttdoc">Override to return a snapshot of the current value.</div></div>
 <div class="ttc" id="aclassmunin_1_1model_html_a97a62a70777519951c5aa747e36fdc53"><div class="ttname"><a href="classmunin_1_1model.html#a97a62a70777519951c5aa747e36fdc53">munin::model::snapshot</a></div><div class="ttdeci">snapshot_type snapshot() const</div><div class="ttdoc">Retain the current value across updates or source destruction.</div><div class="ttdef"><b>Definition</b> model.hpp:34</div></div>
 <div class="ttc" id="aclassmunin_1_1publication__model_html"><div class="ttname"><a href="classmunin_1_1publication__model.html">munin::publication_model</a></div><div class="ttdoc">Publishes related presentation values from a single snapshot.</div><div class="ttdef"><b>Definition</b> publication_model.hpp:90</div></div>
 <div class="ttc" id="aclassmunin_1_1publication__model_html_a933c583f6db7d2952545d9a1498d6384"><div class="ttname"><a href="classmunin_1_1publication__model.html#a933c583f6db7d2952545d9a1498d6384">munin::publication_model::set</a></div><div class="ttdeci">void set(T next)</div><div class="ttdoc">Publish every root assignment, then changed projections in registration order. Preparation failure le...</div><div class="ttdef"><b>Definition</b> publication_model.hpp:146</div></div>

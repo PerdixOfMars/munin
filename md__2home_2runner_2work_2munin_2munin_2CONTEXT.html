@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;0.10.0.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;0.11.0.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -97,12 +97,6 @@ Language</h1>
 <p><b>Normal Keyboard Focus Navigation</b>: The Munin <b>Native Event Path</b> behavior where forward tabulation moves focus to the next focusable component and backward tabulation moves focus to the previous focusable component. <em>Avoid</em>: Test-only focus helper, direct focus mutation</p>
 <p><b>Focus Path</b>: The chain of <b>Components</b> through a <b>Component Tree</b> that currently carries focus from an owning container down to the innermost focused target. <em>Avoid</em>: Flat global focus flag, single-node-only focus model</p>
 <p><b>Focused Leaf</b>: The innermost focused <b>Component</b> at the end of the current <b>Focus Path</b>. <em>Avoid</em>: Whole focus path, arbitrary highlighted ancestor</p>
-<p><b>Document</b>: Logical content presented as lines. A <b>Document</b> defines what its positions mean and which edits it accepts. Paragraph and table documents present read-only revisions of their bound <b>Models</b>.</p>
-<p><b>Document Layout</b>: The visual lines for one presentation of a <b>Document</b> at a particular width. The layout maps positions in the source to visual locations and back. A view can change width without changing the source or another view's layout.</p>
-<p><b>Document View</b>: One presentation of a <b>Document</b>. An editor keeps its own logical caret and uses its <b>Document Layout</b> to locate the visible cursor. A reader can instead retain a passage across reflow. A <b>Viewport</b> may temporarily clamp the visible interval without changing the requested passage.</p>
-<p><b>Text Document</b>: Editable text shared independently of editor focus, caret and scrolling. Single-line editors use single-line documents and text areas use multiline documents. A bounded document owns its input limit and counts excess input until corrected or replaced.</p>
-<p><b>Single-line editor</b>: A focusable <b>Component</b> that owns its caret, cursor position and horizontal scrolling. An ordinary editor starts with a private <b>Text Document</b> and may bind a shared one. A positive input limit enables horizontal scrolling. Input beyond that limit puts the editor in overflow until the excess has been undone or the field cleared. The application decides how to respond to acceptance and overflow.</p>
-<p><b>Password editor</b>: A <b>Single-line editor</b> whose drawing and <b>Introspection JSON</b> expose masks and editing metadata. The application can take the secret through a dedicated operation that clears the editor on success. Its secret stays outside shareable Models. An overflowing password cannot be taken as a truncated value.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
 Relationships</h1>
 <ul>

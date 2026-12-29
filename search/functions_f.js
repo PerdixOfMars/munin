@@ -1,9 +1,6 @@
 var searchData=
 [
-  ['take_5fsecret_0',['take_secret',['../classmunin_1_1password__edit.html#a81bd5b0492960400b9375c3978d050f6',1,'munin::password_edit']]],
-  ['terminal_1',['terminal',['../classmunin_1_1console__application.html#afd225afb0d8f79d3efac41b8270a3fc3',1,'munin::console_application']]],
-  ['text_5farea_2',['text_area',['../classmunin_1_1text__area.html#a6da4a75aea9cf652c6b8ff6231d45a81',1,'munin::text_area::text_area()'],['../classmunin_1_1text__area.html#a6cddb5c76bdee48f421a27e14325903f',1,'munin::text_area::text_area(std::shared_ptr&lt; text_document &gt; document)']]],
-  ['titled_5fframe_3',['titled_frame',['../classmunin_1_1titled__frame.html#a7805771bc65e210097e43c33d94c25c6',1,'munin::titled_frame']]],
-  ['to_5fjson_4',['to_json',['../classmunin_1_1component.html#ab65e6b13641abb63bd57956bf9222ce4',1,'munin::component::to_json()'],['../classmunin_1_1layout.html#a96c5a445514253c6a195115dd3ea9aa6',1,'munin::layout::to_json()'],['../classmunin_1_1window.html#a4852f63f3fc63ab4e7c705a8fdf4f0c9',1,'munin::window::to_json()']]],
-  ['toggle_5fbutton_5',['toggle_button',['../classmunin_1_1toggle__button.html#a93c046330b6051fb7d7a6dd918f36291',1,'munin::toggle_button']]]
+  ['value_5fmodel_0',['value_model',['../classmunin_1_1value__model.html#a7dac90271dae832dfa9e2ce3584d918b',1,'munin::value_model']]],
+  ['vertical_5fscrollbar_1',['vertical_scrollbar',['../classmunin_1_1vertical__scrollbar.html#a06c31bb9890f0e31d44d34207153abc0',1,'munin::vertical_scrollbar']]],
+  ['viewport_2',['viewport',['../classmunin_1_1viewport.html#a546b2a7a9cf449c757b1b8bc47521239',1,'munin::viewport::viewport(std::shared_ptr&lt; component &gt; tracked_component)'],['../classmunin_1_1viewport.html#a6aafa01c0d568df910a987664ff558da',1,'munin::viewport::viewport(std::shared_ptr&lt; component &gt; tracked_component, std::unique_ptr&lt; resize_strategy &gt; strategy)']]]
 ];

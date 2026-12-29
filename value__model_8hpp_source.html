@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;0.10.0.1</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;0.11.0.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -130,7 +130,7 @@ $(function() {
 </div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    std::shared_ptr&lt;T const&gt; do_snapshot()<span class="keyword"> const override</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    std::shared_ptr&lt;T const&gt; <a class="code hl_function" href="classmunin_1_1model.html#a8464bd1d02c4786b8ce543022690d26a">do_snapshot</a>()<span class="keyword"> const override</span></div>
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="keyword">    </span>{</div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        <span class="keywordflow">return</span> current_;</div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    }</div>
@@ -157,6 +157,7 @@ $(function() {
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
 <div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>}  <span class="comment">// namespace munin</span></div>
 <div class="ttc" id="aclassmunin_1_1model_html"><div class="ttname"><a href="classmunin_1_1model.html">munin::model</a></div><div class="ttdoc">Read-only presentation data on the host&#39;s serial UI context. Custom sources install an immutable snap...</div><div class="ttdef"><b>Definition</b> model.hpp:25</div></div>
+<div class="ttc" id="aclassmunin_1_1model_html_a8464bd1d02c4786b8ce543022690d26a"><div class="ttname"><a href="classmunin_1_1model.html#a8464bd1d02c4786b8ce543022690d26a">munin::model::do_snapshot</a></div><div class="ttdeci">virtual snapshot_type do_snapshot() const =0</div><div class="ttdoc">Override to return a snapshot of the current value.</div></div>
 <div class="ttc" id="aclassmunin_1_1value__model_html_a7dac90271dae832dfa9e2ce3584d918b"><div class="ttname"><a href="classmunin_1_1value__model.html#a7dac90271dae832dfa9e2ce3584d918b">munin::value_model::value_model</a></div><div class="ttdeci">value_model(T initial)</div><div class="ttdoc">Constructor.</div><div class="ttdef"><b>Definition</b> value_model.hpp:20</div></div>
 <div class="ttc" id="aclassmunin_1_1value__model_html_a8ef45bcee4cb1355e4e38d753f48d899"><div class="ttname"><a href="classmunin_1_1value__model.html#a8ef45bcee4cb1355e4e38d753f48d899">munin::value_model::set</a></div><div class="ttdeci">void set(T next)</div><div class="ttdoc">Publish every assignment, even equal or non-comparable values. Nested writes wait for all observers o...</div><div class="ttdef"><b>Definition</b> value_model.hpp:31</div></div>
 </div><!-- fragment --></div><!-- contents -->
