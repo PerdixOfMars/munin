@@ -13,10 +13,13 @@ When analysing an issue that belongs to an epic, read the parent and skim the fo
 
 ## Choose a precedent
 
+Before adding an API or a component, consult [Idiomatic Munin](../../../doc/idiomatic-munin.md). Try expressing the caller's example with existing controls and helpers. Identify the missing behaviour and check which operations the base already delegates.
+
 | If the change concerns | Start with |
 | --- | --- |
 | Public operation and default behaviour | `component` and `basic_component` |
-| Composite control or input handling | `button` and `framed_component` |
+| Private children and delegated behaviour | `composite_component` and its cursor, event and accessible name tests |
+| Composite control or input handling | `button`, `framed_component` and the application's `paint_app` example |
 | Sizing and child placement | `layout` and `grid_layout` |
 | Drawing and invalidation | `image` and `render_surface` |
 | Child ownership and event routing | `container` |

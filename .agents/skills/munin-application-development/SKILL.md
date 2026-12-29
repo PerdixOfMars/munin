@@ -11,11 +11,13 @@ Check the Munin version the application actually builds against. Read the releva
 
 ## Compose the page
 
+Before proposing a new class, use [Idiomatic Munin](../../../doc/idiomatic-munin.md) to find a helper and a working example. In a design, name the helper for each region and explain which behaviour the application still needs to supply.
+
 Sketch the component tree, including who receives spare space, what scrolls, and what remains visible on a small terminal. Choose the simplest technique that satisfies the behaviour.
 
 1. Configure a standard control. Check `make_edit`, `make_list`, `make_button` and `make_text_area` before implementing equivalents.
 2. Compose controls with `munin::view`, layouts and decorators. Look for `rows`, `centred`, `padded` and `spacer` for forms. Let frames own decoration and scroll panes own viewport behaviour.
-3. Wrap a control in a composite to add behaviour or present a small semantic interface. Keep child controls private where possible.
+3. Derive from `munin::composite_component` for a named group with private children or local behaviour. Use protected `set_layout` and `add_component` as in `paint_app`. Keep a `munin::container` when callers need to add or remove children directly.
 4. Override only the missing behaviour on a suitable extensible component. Preserve inherited contracts for focus, size, dispatch and drawing.
 5. Draw a custom component when the content has its own spatial rules, such as a tactical map. Confine coordinate arithmetic and glyph generation to that component. Keep adjacent menus, logs and forms in the surrounding layout.
 
@@ -25,7 +27,7 @@ When reviewing a screen assembled from strings, look for regions that need indep
 
 ## Translate input into intent
 
-Connect existing signals before intercepting raw keys. Handle each gesture at the lowest level that understands it. A prompt can use an edit's acceptance signal for submission and intercept Up and Down for history. Forward unhandled events once through the composite base, retaining the original `event_context` where supplied. Leave editing, focus traversal, mouse capture and click synthesis to Munin.
+Connect existing signals before intercepting raw keys. Handle each gesture at the lowest level that understands it. A prompt wrapping `munin::edit` can handle Enter for submission and Up and Down for history. Forward unhandled events once through `munin::composite_component::do_event(event, context)`. Leave editing, focus traversal, mouse capture and click synthesis to Munin.
 
 Expose a semantic event such as `on_command(text)` or `on_character_selected(id)`. Let the page or shell translate that into an application request. Keep domain decisions with the application. If a request can fail, represent pending input separately and apply the actual outcome when it arrives.
 

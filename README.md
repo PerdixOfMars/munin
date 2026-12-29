@@ -42,6 +42,8 @@ view(
 
 See [The Chess Example](examples/chess) for an example of how to tie this into a console application.
 
+For help choosing controls, layouts and base classes, see [Idiomatic Munin](doc/idiomatic-munin.md). It traces a form into a reusable composite and links to working examples and tests.
+
 ## Requirements
 
 - C++20 compiler
