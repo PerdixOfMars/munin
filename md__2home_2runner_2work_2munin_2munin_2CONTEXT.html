@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;0.11.1.2</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;0.11.1.3</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -76,9 +76,9 @@ $(function() {
   <div class="headertitle"><div class="title">Munin </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="autotoc_md7"></a></p>
+<div class="textblock"><p><a class="anchor" id="autotoc_md8"></a></p>
 <p>This context defines the user-interface vocabulary specific to Munin as a terminal UI component framework. It exists to separate stable UI concepts from test-framework details layered on top of Munin.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
 Language</h1>
 <p><b>Component</b>: A renderable Munin UI element that owns bounds, focus behavior, event handling, and JSON introspection. <em>Avoid</em>: Widget node, control object</p>
 <p><b>Model</b>: A source of current presentation data that multiple Components can observe independently of focus and input dispatch.</p>
@@ -97,7 +97,7 @@ Language</h1>
 <p><b>Normal Keyboard Focus Navigation</b>: The Munin <b>Native Event Path</b> behavior where forward tabulation moves focus to the next focusable component and backward tabulation moves focus to the previous focusable component. <em>Avoid</em>: Test-only focus helper, direct focus mutation</p>
 <p><b>Focus Path</b>: The chain of <b>Components</b> through a <b>Component Tree</b> that currently carries focus from an owning container down to the innermost focused target. <em>Avoid</em>: Flat global focus flag, single-node-only focus model</p>
 <p><b>Focused Leaf</b>: The innermost focused <b>Component</b> at the end of the current <b>Focus Path</b>. <em>Avoid</em>: Whole focus path, arbitrary highlighted ancestor</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md9"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
 Relationships</h1>
 <ul>
 <li>Every <b>Automation ID</b> belongs to exactly one <b>Component</b> within the <b>Component Tree</b> being inspected</li>
@@ -112,7 +112,7 @@ Relationships</h1>
 <li><b>Normal Keyboard Focus Navigation</b> is handled through the <b>Native Event Path</b>, not by an automation-only shortcut</li>
 <li>In the MVP component set, the reported component <span class="tt">type</span> is treated as the effective <b>Semantic Role</b></li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md10"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
 Example dialogue</h1>
 <blockquote class="doxtable">
 <p><b>Dev:</b> "This dialog has two `OK` buttons. Which one should Hugin press?" <b>Domain expert:</b> "The test should target the **Automation ID** on the intended **Component**, not whichever label text happens to match." </p>
@@ -147,7 +147,7 @@ Example dialogue</h1>
 <blockquote class="doxtable">
 <p><b>Dev:</b> "Do we need a separate `role` field right now?" <b>Domain expert:</b> "No — for the current Munin component set, the reported `type` already serves as the effective **Semantic Role**." </p>
 </blockquote>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md11"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
 Flagged ambiguities</h1>
 <ul>
 <li>"id" was used loosely to mean either a stable automation identifier or an incidental tree position; resolved: <b>Automation ID</b> means the stable authored identifier on a <b>Component</b></li>

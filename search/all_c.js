@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['general_0',['General',['../md__2home_2runner_2work_2munin_2munin_2CONTRIBUTING.html#autotoc_md13',1,'']]],
+  ['general_0',['General',['../md__2home_2runner_2work_2munin_2munin_2CONTRIBUTING.html#autotoc_md14',1,'']]],
   ['get_5fanchor_5fbounds_1',['get_anchor_bounds',['../classmunin_1_1viewport.html#a3f5fb4ec18b774dbb54c9bcb57a65582',1,'munin::viewport']]],
   ['get_5fcaret_5fposition_2',['get_caret_position',['../classmunin_1_1edit.html#a556a57599b5e5595ebcc27ed701e084f',1,'munin::edit::get_caret_position()'],['../classmunin_1_1text__area.html#a9e9022bd0ebf1a2ca6b52a88e7707022',1,'munin::text_area::get_caret_position()']]],
   ['get_5fcursor_5fposition_3',['get_cursor_position',['../classmunin_1_1component.html#a94e67634045cb8848184d7384275ff9e',1,'munin::component']]],
@@ -16,5 +16,5 @@ var searchData=
   ['get_5ftext_13',['get_text',['../classmunin_1_1edit.html#ae71e294d106abcf23097ca9496f982d4',1,'munin::edit::get_text()'],['../classmunin_1_1text__area.html#a5d523f70d800c6a07e211994a8eb33de',1,'munin::text_area::get_text()']]],
   ['get_5fvertical_5frange_14',['get_vertical_range',['../classmunin_1_1scroll__pane.html#aefabcba2ad29314e29b099314f7771aa',1,'munin::scroll_pane::get_vertical_range()'],['../classmunin_1_1viewport.html#a655595512cb87dd7071b7b47ece4acf0',1,'munin::viewport::get_vertical_range()']]],
   ['grid_5flayout_15',['grid_layout',['../classmunin_1_1grid__layout.html',1,'munin::grid_layout'],['../classmunin_1_1grid__layout.html#a011625ee95e9d1b3305bc897281d273d',1,'munin::grid_layout::grid_layout()']]],
-  ['guidelines_16',['Guidelines',['../md__2home_2runner_2work_2munin_2munin_2CONTRIBUTING.html#autotoc_md16',1,'']]]
+  ['guidelines_16',['Guidelines',['../md__2home_2runner_2work_2munin_2munin_2CONTRIBUTING.html#autotoc_md17',1,'']]]
 ];

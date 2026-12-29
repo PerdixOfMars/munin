@@ -1,10 +1,10 @@
 var searchData=
 [
-  ['scope_0',['Scope',['../md__2home_2runner_2work_2munin_2munin_2CONTRIBUTING.html#autotoc_md14',1,'']]],
+  ['scope_0',['Scope',['../md__2home_2runner_2work_2munin_2munin_2CONTRIBUTING.html#autotoc_md15',1,'']]],
   ['scroll_5fframe_1',['scroll_frame',['../classmunin_1_1scroll__frame.html',1,'munin::scroll_frame'],['../classmunin_1_1scroll__frame.html#a6d4e63aa512bfe532e7c6e0327d64dda',1,'munin::scroll_frame::scroll_frame()']]],
   ['scroll_5fpane_2',['scroll_pane',['../classmunin_1_1scroll__pane.html',1,'munin::scroll_pane'],['../classmunin_1_1scroll__pane.html#a5f5b0fa25b19af2d6922fbdfdc737f8a',1,'munin::scroll_pane::scroll_pane(std::shared_ptr&lt; component &gt; const &amp;inner_component)'],['../classmunin_1_1scroll__pane.html#a09fd4e52e7778d90d3d0ccf9719cb488',1,'munin::scroll_pane::scroll_pane(std::shared_ptr&lt; component &gt; const &amp;inner_component, std::unique_ptr&lt; viewport::resize_strategy &gt; viewport_resize_strategy)']]],
   ['select_5fitem_3',['select_item',['../classmunin_1_1list.html#a96bf317bebc34f8074b415a01aa3b0f2',1,'munin::list']]],
-  ['selection_20and_20replacement_4',['Selection and replacement',['../dir_ea07f8f2ceeaabe19998be2cfb089b8b.html#autotoc_md24',1,'']]],
+  ['selection_20and_20replacement_4',['Selection and replacement',['../dir_ea07f8f2ceeaabe19998be2cfb089b8b.html#autotoc_md28',1,'']]],
   ['set_5',['set',['../classmunin_1_1bounded__range.html#afa5cb980953bb40258fab0b2fc66a483',1,'munin::bounded_range::set()'],['../classmunin_1_1publication__model.html#a933c583f6db7d2952545d9a1498d6384',1,'munin::publication_model::set()'],['../classmunin_1_1value__model.html#a8ef45bcee4cb1355e4e38d753f48d899',1,'munin::value_model::set()']]],
   ['set_5fbackground_6',['set_background',['../classmunin_1_1container.html#addf33d8b4337ebb9f50e8f47e0d3432c',1,'munin::container']]],
   ['set_5fcan_5freceive_5ffocus_7',['set_can_receive_focus',['../classmunin_1_1image.html#a162013db3bb73e83d6e8e93d8671a59d',1,'munin::image']]],
@@ -38,10 +38,10 @@ var searchData=
   ['size_35',['size',['../classmunin_1_1render__surface.html#a63720c6374006bccc66ff3ea83c6ee5a',1,'munin::render_surface']]],
   ['snapshot_36',['snapshot',['../classmunin_1_1model.html#a97a62a70777519951c5aa747e36fdc53',1,'munin::model']]],
   ['solid_5fframe_37',['solid_frame',['../classmunin_1_1solid__frame.html',1,'munin::solid_frame'],['../classmunin_1_1solid__frame.html#a0210dd156cddd477d9beae399608e4c3',1,'munin::solid_frame::solid_frame()']]],
-  ['source_38',['Build And Install (From Source)',['../index.html#autotoc_md32',1,'']]],
-  ['source_39',['Implementing a source',['../dir_93d24817cd5ba383225a43b6d7007d62.html#autotoc_md19',1,'']]],
+  ['source_38',['Build And Install (From Source)',['../index.html#autotoc_md36',1,'']]],
+  ['source_39',['Implementing a source',['../dir_93d24817cd5ba383225a43b6d7007d62.html#autotoc_md23',1,'']]],
   ['south_5fborder_5fheight_40',['south_border_height',['../classmunin_1_1frame.html#a73ba935ec0f11e06a651aa7f13f51f16',1,'munin::frame::south_border_height()'],['../classmunin_1_1scroll__frame.html#af0836d5393b690b194a636e841da9049',1,'munin::scroll_frame::south_border_height()'],['../classmunin_1_1solid__frame.html#a98d8e8b7623e524fd4fdf33af98cc91c',1,'munin::solid_frame::south_border_height()'],['../classmunin_1_1titled__frame.html#a25493b267f63d316c13ab95dd59af6cc',1,'munin::titled_frame::south_border_height()']]],
-  ['status_41',['Status',['../index.html#autotoc_md42',1,'']]],
+  ['status_41',['Status',['../index.html#autotoc_md46',1,'']]],
   ['status_5fbar_42',['status_bar',['../classmunin_1_1status__bar.html',1,'munin::status_bar'],['../classmunin_1_1status__bar.html#aa990d19ce126f24edb697a4e2fd81dc3',1,'munin::status_bar::status_bar()']]],
   ['supports_5funicode_43',['supports_unicode',['../classmunin_1_1render__surface.html#a3ee41f3f4c88b9994cfd0888b0180936',1,'munin::render_surface::supports_unicode()'],['../structmunin_1_1render__surface__capabilities.html#ad0a7bb6b5581eda94e9b0280f341d3d4',1,'munin::render_surface_capabilities::supports_unicode()'],['../classmunin_1_1default__render__surface__capabilities.html#a1347d3d0678b6a55f69507954bb3197d',1,'munin::default_render_surface_capabilities::supports_unicode()']]]
 ];
