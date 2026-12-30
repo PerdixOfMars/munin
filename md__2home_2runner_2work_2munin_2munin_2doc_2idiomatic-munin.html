@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;0.11.1.4</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;0.11.2.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -77,7 +77,44 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="autotoc_md18"></a></p>
-<p>Start with what the user can do. For each region of the screen, find a control that already handles the interaction. Then decide who needs to know about its children. That decision usually determines the shape of the code.</p>
+<p><b>A component owns its presentation.</b> Its parent allocates its size and position. Within that space the component decides how to present its state, including how to arrange any children it owns. The same rule applies to a button, a group of controls and a whole page.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md19"></a>
+Design a reactive component</h1>
+<p>Start with what the user can do and what can change while the user is idle. Identify the state the component needs to draw itself. Bind to models for application data that can change independently. Keep local interaction state, such as a highlight or a draft, in the component that handles the interaction. Use ordinary properties for simple configuration.</p>
+<p>Follow both sources of change through the component:</p>
+<ol type="1">
+<li>A binding reports a model change, or the component receives input through the event mechanism.</li>
+<li>Update the affected presentation state. Reconcile local state with new data so observers see a consistent result. A binding can read current model values directly without maintaining a second copy.</li>
+<li>Emit the notifications that describe the change. For example, emit <span class="tt">on_preferred_size_changed()</span> if the preferred size changed, or <span class="tt">on_cursor_position_changed()</span> if the cursor moved.</li>
+<li>A visible change usually ends with <span class="tt">on_redraw()</span> for the affected region. When a child already supplies the notification through the composite, let it propagate once.</li>
+</ol>
+<p>Draw from current state whenever asked. The caller should never have to request a refresh to finish an update.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md20"></a>
+Separate player intent from shared state</h1>
+<p>Consider a party choosing a destination. Each player can browse the choices independently. The component owns the local highlight. A read-only application model supplies the available destinations and the party's confirmed destination, which may still be undecided.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">What happens  </th><th class="markdownTableHeadNone">How the component responds  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">The player moves the highlight  </td><td class="markdownTableBodyNone">Move the local highlight and request a redraw of the affected rows. Leave the confirmed marker alone.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">The player presses Enter  </td><td class="markdownTableBodyNone">Emit a signal such as <span class="tt">on_destination_requested(id)</span>. The confirmed marker stays bound to the model.  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">The model publishes a new destination  </td><td class="markdownTableBodyNone">Move the confirmed marker, even if another player initiated the change. Preserve the local highlight if it is still valid.  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">The highlighted destination disappears  </td><td class="markdownTableBodyNone">Reconcile the highlight with the remaining choices. Clear it if none remain. Emit no player intent.  </td></tr>
+</table>
+<p>The UI can express intent only by signalling it. It cannot write to the application model. The application decides whose request counts. A party leader might choose, or the party might vote. Both policies can publish the same confirmed destination through the same model. If players need to see voting progress, expose that information in the model too.</p>
+<p>Test the two directions independently. With the model held fixed, pressing Enter should emit one request and leave the confirmed destination unchanged. With no input, publishing a new destination should update the display without emitting a request.</p>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md21"></a>
+Anticipate the response to an intent</h2>
+<p>A component can predict the effect of an intent in its local presentation. When a second activation would accidentally repeat an action, it should guard against that immediately.</p>
+<p>For example, mark the requested destination as pending <b>before</b> emitting the signal. A connected handler may respond synchronously. Show a pending indicator and ignore duplicate activations of that choice while the request is outstanding. Keep the confirmed marker bound to the model.</p>
+<p>Clear the prediction when the application reports the matching outcome. On rejection, remove the indicator and allow another attempt. An accepted vote can also clear the indicator while the party is still undecided. Waiting for the confirmed destination to change would leave the control stuck in both cases.</p>
+<p>Test two quick activations with the response delayed. Expect one request, then verify that a rejection allows the player to try again.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md22"></a>
+Choose how to compose the component</h1>
+<p>For each region, find a control that already handles the interaction. Then decide who needs to know about its children.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">What do you need?  </th><th class="markdownTableHeadNone">Start here  </th><th class="markdownTableHeadNone">What Munin supplies  </th></tr>
@@ -94,13 +131,35 @@ $(function() {
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Draw a surface with its own coordinate system  </td><td class="markdownTableBodyNone"><a href="../include/munin/basic_component.hpp">basic_component</a> and <a href="../include/munin/render_surface.hpp">render_surface</a>  </td><td class="markdownTableBodyNone">Component defaults and a drawing target. Supply the content-specific sizing, drawing and input.  </td></tr>
 </table>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md19"></a>
-From a form to a reusable prompt</h1>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md23"></a>
+Supplying models to child components</h1>
+<p>Give each component the smallest coherent set of facts it needs. A composite supplies those facts to its immediate children when it establishes their bindings. It need only know each child's public contract. The application model can describe the player's surroundings without describing the layout of the page.</p>
+<p>For example, a game page can give a room component the room name and occupants. The room component decides to show a title with an occupant count and a roster. The page need never know that the roster is a list.</p>
+<ul>
+<li><b>Pass through</b> an existing model if it already satisfies the child's contract. A layout wrapper alone needs no new model.</li>
+<li><b>Select</b> a field when the child needs only part of the data.</li>
+<li><b>Transform or combine</b> facts where the component owns the presentation decision. The room component formats its title. The application determines which occupants the player can see.</li>
+</ul>
+<p>Here is the binding step from the <a href="../examples/publication_models/content.hpp">room example</a>. Given the example's <span class="tt">room</span> publication root, both children can observe read-only projections:</p>
+<div class="fragment"><div class="line"><span class="keyword">auto</span> roster = munin::make_list_from_model(</div>
+<div class="line">    munin::derive(room, &amp;room_data::occupants));</div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">auto</span> title = munin::make_titled_frame_from_model(</div>
+<div class="line">    munin::derive(room, [](<a class="code hl_struct" href="structroom__data.html">room_data</a> <span class="keyword">const</span> &amp;data) {</div>
+<div class="line">        <span class="keywordflow">return</span> terminalpp::string(</div>
+<div class="line">            data.name + <span class="stringliteral">&quot; (&quot;</span> + std::to_string(data.occupants.size()) + <span class="stringliteral">&quot;)&quot;</span>);</div>
+<div class="line">    }));</div>
+<div class="ttc" id="astructroom__data_html"><div class="ttname"><a href="structroom__data.html">room_data</a></div><div class="ttdef"><b>Definition</b> content.hpp:13</div></div>
+</div><!-- fragment --><p>When someone arrives, both model values are current before either observer runs. The page has no update sequence to manage.</p>
+<p><b>Keep related projections in one publication.</b> Today <a href="../include/munin/publication_model.hpp"><span class="tt">munin::derive</span></a> takes a publication root. Its read-only result cannot itself be passed to <span class="tt">derive</span>. If the room is part of a larger publication, compose the field selections in each projection from that root. Keep the projection functions with the component that owns the presentation decision. Avoid copying each change into a new writable model inside a callback. Observers could then see a new count alongside an old roster.</p>
+<p>In the other direction, translate a child's signal when the composite can give it meaning. For example, an occupants component can handle a button's <span class="tt">on_click</span> by emitting an interaction request with the highlighted occupant's stable identifier. Keep those identifiers alongside the display names when interaction is supported. Forward a signal unchanged when it already expresses the intent the parent needs.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md24"></a>
+From a form to a command prompt</h1>
 <p>If a page owns the draft and the submit action, it can keep the handles it needs and hand the whole form to its parent.</p>
 <div class="fragment"><div class="line"><span class="keyword">auto</span> draft = munin::make_edit();</div>
 <div class="line"><span class="keyword">auto</span> send = munin::make_button(<span class="stringliteral">&quot;Send&quot;</span>);</div>
 <div class="line"><span class="keyword">auto</span> form = munin::columns(draft, send);</div>
-</div><!-- fragment --><p>Now suppose several pages need the same command history. Give the prompt one public operation for restoring a draft and one event for submission. Keep the edit private. Here is the construction and draft part of that design.</p>
+</div><!-- fragment --><p>Now suppose the prompt supports command history. Even on a single page, the prompt can own history navigation and draft restoration. Give the prompt one public operation for restoring a draft and one event for submission. Keep the edit private. Here is the construction and draft part of that design.</p>
 <div class="fragment"><div class="line"><span class="keyword">class </span>command_prompt : <span class="keyword">public</span> <a class="code hl_class" href="classmunin_1_1composite__component.html">munin::composite_component</a></div>
 <div class="line">{</div>
 <div class="line"><span class="keyword">public</span>:</div>
@@ -123,7 +182,17 @@ From a form to a reusable prompt</h1>
 <div class="ttc" id="aclassmunin_1_1composite__component_html_a688256722f3278caec4919dfe149b220"><div class="ttname"><a href="classmunin_1_1composite__component.html#a688256722f3278caec4919dfe149b220">munin::composite_component::add_component</a></div><div class="ttdeci">void add_component(std::shared_ptr&lt; component &gt; const &amp;comp, std::any const &amp;hint=std::any())</div><div class="ttdoc">Adds a component to the underlying layout.</div><div class="ttdef"><b>Definition</b> composite_component.cpp:70</div></div>
 </div><!-- fragment --><p>Use <a href="../include/munin/compass_layout.hpp">compass_layout</a> to give the edit the remaining space. A layout hint follows the child it describes, both in <span class="tt">add_component</span> and in <span class="tt">view</span>. A whole <span class="tt">view</span> can itself be a child.</p>
 <p>For history and submission, override <span class="tt">do_event</span> in the prompt. Consume history keys there and emit the submission event with <span class="tt">draft_-&gt;get_text()</span> on Enter. Pass every other event once to <span class="tt">munin::composite_component::do_event(event, context)</span>. Sending it directly to the edit as well would risk inserting a character twice. Leave drawing, focus, cursor and preferred size to the base. Its <a href="../src/composite_component.cpp">implementation</a> also forwards notifications from the inner container.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md20"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md25"></a>
+Move presentation decisions into the component</h1>
+<p>Look for a page update function that clears a container, chooses between an empty message and a table, fills rows and restores focus. Those operations describe how a single region behaves. Give that region a component of its own.</p>
+<ol type="1">
+<li>Put the existing layout and child handles inside a <span class="tt">composite_component</span>. Let the page place the component as a unit.</li>
+<li>Bind the component to the records model. Let it choose the empty or populated presentation and preserve relevant interaction state across updates. Keep unaffected children alive.</li>
+<li>Expose meaningful signals such as a request to open a record. Connect them to application operations at the page boundary.</li>
+<li>Remove the page's refresh path. Check that a model update alone changes the visible records and leaves an unrelated draft intact.</li>
+</ol>
+<p>The page can now use the records component without knowing it contains a table. A static arrangement of independent controls can remain a simple <span class="tt">view</span>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md26"></a>
 Follow a working example</h1>
 <ul>
 <li><b>Page shortcuts and custom drawing.</b> Read <a href="../examples/paint/src/paint_app.cpp">paint_app</a> alongside <a href="../examples/paint/src/paint_canvas.cpp">paint_canvas</a>. The app places the palette west, the canvas centre and a hint south. It consumes Q and forwards other input. A prompt must let printable Q reach the edit. See the <a href="../examples/paint/test/paint_app_test.cpp">app tests</a> and <a href="../test/src/composite_component/composite_component_test.cpp">composite delegation tests</a>.</li>

@@ -6,5 +6,6 @@ var searchData=
   ['horizontal_3',['horizontal',['../structmunin_1_1alignment.html#a917ae835a0abee6353ef026dfcacbb8b',1,'munin::alignment']]],
   ['horizontal_5fscrollbar_4',['horizontal_scrollbar',['../classmunin_1_1horizontal__scrollbar.html',1,'munin::horizontal_scrollbar'],['../classmunin_1_1horizontal__scrollbar.html#a8f13775ca051a27ec7686994eb047ef4',1,'munin::horizontal_scrollbar::horizontal_scrollbar()']]],
   ['horizontal_5fstrip_5flayout_5',['horizontal_strip_layout',['../classmunin_1_1horizontal__strip__layout.html',1,'munin']]],
-  ['how_20to_20contribute_20to_20munin_6',['How to Contribute to Munin',['../md__2home_2runner_2work_2munin_2munin_2CONTRIBUTING.html',1,'']]]
+  ['how_20to_20compose_20the_20component_6',['Choose how to compose the component',['../md__2home_2runner_2work_2munin_2munin_2doc_2idiomatic-munin.html#autotoc_md22',1,'']]],
+  ['how_20to_20contribute_20to_20munin_7',['How to Contribute to Munin',['../md__2home_2runner_2work_2munin_2munin_2CONTRIBUTING.html',1,'']]]
 ];

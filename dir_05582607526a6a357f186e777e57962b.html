@@ -24,7 +24,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="raven.jpg"/></td>
   <td id="projectalign">
-   <div id="projectname">Munin<span id="projectnumber">&#160;0.11.1.4</span>
+   <div id="projectname">Munin<span id="projectnumber">&#160;0.11.2.1</span>
    </div>
    <div id="projectbrief">A text-based gui component library built on Terminal++</div>
   </td>
@@ -86,12 +86,12 @@ Files</h2></td></tr>
 <tr class="memitem:content_2Ehpp" id="r_content_2Ehpp"><td class="memItemLeft" align="right" valign="top"><a href="button__models_2content_8hpp_source.html"><span class="icondoc"><div class="doc-icon"></div></span></a>&#160;</td><td class="memItemRight" valign="bottom"><b>content.hpp</b></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md25"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md31"></a>
 Button models</h1>
 <p>Build the <span class="tt">button_models</span> target with <span class="tt">MUNIN_WITH_EXAMPLES=ON</span> and run it in a mouse-enabled terminal. Click either of the first two boxes or the <b>Set</b> button. Both boxes show an X and the action becomes <b>Clear</b>. Click <b>Clear</b> to reset both boxes or <b>Quit</b> to exit.</p>
 <p>The two toggles share a <span class="tt">model&lt;bool&gt;</span>. Each activation of a bound toggle emits <span class="tt">on_toggle_requested</span> with the proposed value. The example accepts every request. An owner may ignore a request and the next activation will propose the same change again. Each view emits <span class="tt">on_state_changed</span> only when its displayed value changes. Publish from the request handler to avoid feeding state notifications back into the model.</p>
 <p>The action button follows a <span class="tt">model&lt;terminalpp::string&gt;</span>. Changing the label leaves focus alone and never calls <span class="tt">on_click</span>. Use <span class="tt">set_text</span> to stop following the label or <span class="tt">set_toggle_state</span> to restore automatic local toggling. Both replacements affect only the receiving control, even when the supplied value equals the current value.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md26"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md32"></a>
 Verification for Munin #10</h1>
 <p>On Windows with MSVC and the Debug-PortablePostgres build, all existing examples and the new example built. All five Munin CTest entries passed, including 1,143 library tests and the example canvas test. All 42 Hugin and 200 Khoravel tests passed with unchanged downstream sources. A separate installed-library consumer compiled and ran with derived controls, factory and setter addresses, empty braces and both new factories. </p>
 </div><!-- contents -->

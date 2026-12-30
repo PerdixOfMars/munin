@@ -1,8 +1,8 @@
 var searchData=
 [
   ['value_5fmodel_0',['value_model',['../classmunin_1_1value__model.html',1,'munin::value_model&lt; T &gt;'],['../classmunin_1_1value__model.html#a7dac90271dae832dfa9e2ce3584d918b',1,'munin::value_model::value_model()']]],
-  ['vcpkg_1',['Dependency Resolution With vcpkg',['../index.html#autotoc_md37',1,'']]],
-  ['verification_20for_20munin_2010_2',['Verification for Munin #10',['../dir_05582607526a6a357f186e777e57962b.html#autotoc_md26',1,'']]],
+  ['vcpkg_1',['Dependency Resolution With vcpkg',['../index.html#autotoc_md43',1,'']]],
+  ['verification_20for_20munin_2010_2',['Verification for Munin #10',['../dir_05582607526a6a357f186e777e57962b.html#autotoc_md32',1,'']]],
   ['version_3',['Version',['../classnext__release_1_1Version.html',1,'next_release']]],
   ['version_200_201_20munin_20fundamentals_4',['Version 0.1 - Munin Fundamentals',['../md__2home_2runner_2work_2munin_2munin_2CHANGELOG.html#autotoc_md6',1,'']]],
   ['version_200_202_20frames_5',['Version 0.2 - Frames',['../md__2home_2runner_2work_2munin_2munin_2CHANGELOG.html#autotoc_md5',1,'']]],
