@@ -89,6 +89,59 @@ decide who needs to know about its children.
 | Decorate or scroll existing content | [framed_component](../include/munin/framed_component.hpp), [scroll_pane](../include/munin/scroll_pane.hpp), [viewport](../include/munin/viewport.hpp) | A frame around a child, scrolling with a frame, or a clipped view of content |
 | Draw a surface with its own coordinate system | [basic_component](../include/munin/basic_component.hpp) and [render_surface](../include/munin/render_surface.hpp) | Component defaults and a drawing target. Supply the content-specific sizing, drawing and input. |
 
+## Supplying models to child components
+
+Give each component the smallest coherent set of facts it needs. A composite
+supplies those facts to its immediate children when it establishes their
+bindings. It need only know each child's public contract. The application
+model can describe the player's surroundings without describing the layout
+of the page.
+
+For example, a game page can give a room component the room name and
+occupants. The room component decides to show a title with an occupant count
+and a roster. The page need never know that the roster is a list.
+
+- **Pass through** an existing model if it already satisfies the child's
+  contract. A layout wrapper alone needs no new model.
+- **Select** a field when the child needs only part of the data.
+- **Transform or combine** facts where the component owns the presentation
+  decision. The room component formats its title. The application determines
+  which occupants the player can see.
+
+Here is the binding step from the [room example](../examples/publication_models/content.hpp).
+Given the example's `room` publication root, both children can observe
+read-only projections:
+
+```cpp
+auto roster = munin::make_list_from_model(
+    munin::derive(room, &room_data::occupants));
+
+auto title = munin::make_titled_frame_from_model(
+    munin::derive(room, [](room_data const &data) {
+        return terminalpp::string(
+            data.name + " (" + std::to_string(data.occupants.size()) + ")");
+    }));
+```
+
+When someone arrives, both model values are current before either observer
+runs. The page has no update sequence to manage.
+
+**Keep related projections in one publication.** Today
+[`munin::derive`](../include/munin/publication_model.hpp) takes a publication
+root. Its read-only result cannot itself be passed to `derive`. If the room
+is part of a larger publication, compose the field selections in each
+projection from that root. Keep the projection functions with the component
+that owns the presentation decision. Avoid copying each change into a new
+writable model inside a callback. Observers could then see a new count
+alongside an old roster.
+
+In the other direction, translate a child's signal when the composite can
+give it meaning. For example, an occupants component can handle a button's
+`on_click` by emitting an interaction request with the highlighted occupant's
+stable identifier. Keep those identifiers alongside the display names when
+interaction is supported. Forward a signal unchanged when it already
+expresses the intent the parent needs.
+
 ## From a form to a command prompt
 
 If a page owns the draft and the submit action, it can keep the handles
