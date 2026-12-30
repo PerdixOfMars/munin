@@ -55,6 +55,26 @@ Enter should emit one request and leave the confirmed destination unchanged.
 With no input, publishing a new destination should update the display without
 emitting a request.
 
+### Anticipate the response to an intent
+
+A component can predict the effect of an intent in its local presentation.
+When a second activation would accidentally repeat an action, it should
+guard against that immediately.
+
+For example, mark the requested destination as pending **before** emitting
+the signal. A connected handler may respond synchronously. Show a pending
+indicator and ignore duplicate activations of that choice while the request
+is outstanding. Keep the confirmed marker bound to the model.
+
+Clear the prediction when the application reports the matching outcome.
+On rejection, remove the indicator and allow another attempt. An accepted
+vote can also clear the indicator while the party is still undecided.
+Waiting for the confirmed destination to change would leave the control
+stuck in both cases.
+
+Test two quick activations with the response delayed. Expect one request,
+then verify that a rejection allows the player to try again.
+
 ## Choose how to compose the component
 
 For each region, find a control that already handles the interaction. Then
