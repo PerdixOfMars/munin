@@ -39,5 +39,5 @@ Read only the references relevant to the change.
 ## Review before handing off
 
 - Exercise the changed behaviour through the public interface. Run focused tests and the wider suite when available. Report checks performed and any gaps.
-- Format changed C++ ranges with the repository configuration. Check the diff for unrelated edits and missing CMake entries.
+- Follow the `cpp-development` formatting and staging rules. Check the diff for unrelated edits and missing CMake entries.
 - Compare the diff side by side with the analogue. Check ownership, declaration order, section headings, documentation, notifications and test vocabulary. Correct copied names and stale comments.

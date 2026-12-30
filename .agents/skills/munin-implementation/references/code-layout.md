@@ -4,10 +4,10 @@ Paths below are relative to the repository root. Compare `include/munin/grid_lay
 
 ## Place the code
 
-- Give a public concept a snake_case header under `include/munin/` and out-of-line definitions in the matching `src/*.cpp`. Keep template definitions visible where needed.
-- Keep file-local helpers and private collaborators in an anonymous namespace inside `namespace munin`. Shared internal helpers can live in `include/munin/detail/`.
+- Give a public concept a snake_case header under `include/munin/` and out-of-line definitions in the matching `src/*.cpp`.
+- Place anonymous namespaces inside `namespace munin`. Shared internal helpers can live in `include/munin/detail/`.
 - Add new files to the corresponding explicit lists in `CMakeLists.txt`, following local order. Tests live under `test/src/<feature>/`.
-- Start headers with `#pragma once` immediately followed by includes. In a source file put its own header first, then other quoted Munin headers, external headers and standard headers. Let clang-format regroup them. Tests include public headers as `<munin/...>` and local helpers with quotes.
+- Start headers with `#pragma once` immediately followed by includes. After the corresponding header, group other quoted Munin headers, external headers and standard headers. Let clang-format regroup them. Tests include public headers as `<munin/...>` and local helpers with quotes.
 
 ## Match the page
 
@@ -40,7 +40,3 @@ std::shared_ptr<button> make_button(terminalpp::string const &text)
 ```
 
 Use four spaces, 80 columns, east const and right-bound pointers and references (`component const &child`). Keep namespace braces on the same line and function, class and control braces on the next. Indent constructor initialisers by two spaces. Follow `.clang-format` for wrapping and alignment. Preserve intentional visual alignment in test data.
-
-Prefer to minimize the number of entities exposed in the header file.  Use the pimpl idiom for classes with complex private members.
-
-If a consumer of the class would likely use a dependency that could be foward-declared in the header, prefer to provide it via a #include instead.
