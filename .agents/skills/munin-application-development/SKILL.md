@@ -25,6 +25,8 @@ For a chat page, put a framed roster in the north of a compass layout, a scrolli
 
 When reviewing a screen assembled from strings, look for regions that need independent focus, sizing, scrolling or input. Extract those regions first. Keep a simple static label simple. Flag recurring gaps in the public API separately from the application change.
 
+Review a composite from its parent's perspective. Could someone familiar with a button predict how to construct, configure, bind and observe a whole form? Use the same conventions at each level. For example, configure an editor with `with_id`, bind the form with `with_model` and let the parent connect to a named submission signal. Keep the child hierarchy private.
+
 ## Translate input into intent
 
 Connect existing signals before intercepting raw keys. Handle each gesture at the lowest level that understands it. A prompt wrapping `munin::edit` can handle Enter for submission and Up and Down for history. Forward unhandled events once through `munin::composite_component::do_event(event, context)`. Leave editing, focus traversal, mouse capture and click synthesis to Munin.
@@ -50,7 +52,7 @@ Own the connection alongside the view or binding. Use a scoped connection when a
 Distinguish three kinds of delivery.
 
 - Deliver meaningful events in order, including repeated identical messages and rejected actions that leave state unchanged.
-- Notify state observers when the value they observe changes. Compare all fields relevant to those observers.
+- Follow the source's publication contract. [`value_model::set`](../../../include/munin/value_model.hpp) publishes every assignment. An equal value can reassert a refusal after the player has edited and resubmitted a form. For a source that promises only changed values, compare all fields relevant to its observers.
 - Coalesce redundant requests to paint the resulting state.
 
 When one update affects several values, install them all before invoking observers. A move that spends the last action point must expose the new position and remaining points together. Prefer one coherent snapshot where convenient. With separate observable values, use this application-side pattern in pseudocode.
