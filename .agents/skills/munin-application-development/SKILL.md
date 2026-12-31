@@ -25,15 +25,35 @@ For a chat page, put a framed roster in the north of a compass layout, a scrolli
 
 When reviewing a screen assembled from strings, look for regions that need independent focus, sizing, scrolling or input. Extract those regions first. Keep a simple static label simple. Flag recurring gaps in the public API separately from the application change.
 
+Review a composite from its parent's perspective. Could someone familiar with a button predict how to construct, configure, bind and observe a whole form? Start with a factory, configuration such as `with_id`, typed model bindings through `with_model` and named signals for user decisions. Keep the child hierarchy private.
+
+Try removing each additional public operation. Does the parent use it to submit a request through a child, read data for another view, rearrange private children or capture a restoration callback? Check whether a model binding, a signal or an inherited component contract already serves that need. Keep operations intrinsic to the component's role, such as restoring a draft.
+
+## Preserve semantic identity
+
+Give each component instance a stable role for its lifetime. Before reusing it, ask whether Hugin should still find the same control by the same semantic ID after the change. Choose IDs that describe the role independently of the displayed text.
+
+Localising a Connect button changes its label and preserves its role. Offering Disconnect introduces a different action. Give it a distinct instance and ID, even if it occupies the same space. Reuse component types, factories and models across roles.
+
 ## Translate input into intent
 
 Connect existing signals before intercepting raw keys. Handle each gesture at the lowest level that understands it. A prompt wrapping `munin::edit` can handle Enter for submission and Up and Down for history. Forward unhandled events once through `munin::composite_component::do_event(event, context)`. Leave editing, focus traversal, mouse capture and click synthesis to Munin.
 
 Expose a semantic event such as `on_command(text)` or `on_character_selected(id)`. Let the page or shell translate that into an application request. Keep domain decisions with the application. If a request can fail, represent pending input separately and apply the actual outcome when it arrives.
 
+When a button, shortcut and typed command express the same intention, trace each path to their common owner. Connect each path independently to the shared operation. Keep gesture handling local and put request admission, duplicate prevention, pending state and outcome reconciliation where all paths meet. Avoid routing a command through a button or form just to reuse its request handling.
+
+Delay the response and repeat the request through a different input path. Check that only one request is outstanding and that a refusal permits retry. Also check that a synchronous response leaves the next legitimate request available.
+
 ## Connect views to their data
 
-Use a direct setter for a simple local update. When multiple views consume the same data, changes arrive independently, or intermediate pages merely forward setters, expose current state and change notifications from an application-owned presentation model. Use the project's existing mechanisms. A local model is sufficient.
+Let each component own its presentation state, such as size and position. Its associated models own its content and other modelled state. Prefer updating models directly in new application code. Public component functions that change modelled state must be thin wrappers around the corresponding model operations. Retain these wrappers for backwards compatibility without keeping a second copy of the state.
+
+Use the same model operations for user interaction and programmatic changes. For example, a scrollbar click, Page Down and an application request to scroll should all update the same `bounded_range` so the viewport and scrollbar stay in sync.
+
+When multiple views consume the same data, changes arrive independently, or intermediate pages merely forward setters, expose current state and change notifications from an application-owned presentation model. Use the project's existing mechanisms. A local model is sufficient.
+
+Trace data flowing up through child getters and notifications. If a parent or sibling needs it independently, bind each consumer to the model that owns it. A roster, action group and footer can use different projections of one publication. Hiding or removing the action group should leave the footer able to show current information. Keep presentation decisions local when only one component needs them.
 
 | State | Owner | On update |
 | --- | --- | --- |
@@ -50,7 +70,7 @@ Own the connection alongside the view or binding. Use a scoped connection when a
 Distinguish three kinds of delivery.
 
 - Deliver meaningful events in order, including repeated identical messages and rejected actions that leave state unchanged.
-- Notify state observers when the value they observe changes. Compare all fields relevant to those observers.
+- Follow the source's publication contract. [`value_model::set`](../../../include/munin/value_model.hpp) publishes every assignment. An equal value can reassert a refusal after the player has edited and resubmitted a form. For a source that promises only changed values, compare all fields relevant to its observers.
 - Coalesce redundant requests to paint the resulting state.
 
 When one update affects several values, install them all before invoking observers. A move that spends the last action point must expose the new position and remaining points together. Prefer one coherent snapshot where convenient. With separate observable values, use this application-side pattern in pseudocode.
@@ -67,7 +87,7 @@ Here the application supplies the operations. Preserve the application's deliver
 
 ## Let Munin present the result
 
-Update existing controls through their setters. Rebuild a subtree when its structure changes. Preserve focus, input and scroll position across ordinary refreshes.
+Reuse existing controls while their semantic roles remain stable. Preserve valid focus, input and scroll position across ordinary refreshes. When a role or layout structure changes, replace only the affected controls or subtree.
 
 For custom drawing, respect the allocated bounds and requested region, including tiny or empty areas. Invalidate affected regions with `on_redraw` and signal `on_preferred_size_changed` when the preferred size changes. Account for old content when text shrinks. Keep drawing free of model mutations and terminal I/O.
 
@@ -80,6 +100,8 @@ Choose tests that exercise the change using the application's existing harness.
 - Submit once by keyboard and by click where supported. Verify ordinary editing, focus traversal and unhandled input still work.
 - Open a page after data arrives, then change the model without pressing a key. Check that unrelated changes preserve a draft or selection and a disappearing target is handled.
 - Observe related fields from the first callback. Verify they already agree. Deliver two identical outcomes and check both survive a coalesced repaint.
+- Check that Hugin can find a relabelled control by its original ID. When one action replaces another, verify that only the new action is available in that location under its own ID.
+- Make the same change through user input, a direct model operation and any compatibility setter. Check that the model and all bound views agree after each change.
 - Shrink and expand the terminal. Check clipping, stale cells, scrolling, focus and cursor placement.
 - Replace or close a page with work pending. Verify no stale callbacks or duplicate subscriptions remain.
 
