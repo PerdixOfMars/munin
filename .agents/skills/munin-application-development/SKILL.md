@@ -25,7 +25,9 @@ For a chat page, put a framed roster in the north of a compass layout, a scrolli
 
 When reviewing a screen assembled from strings, look for regions that need independent focus, sizing, scrolling or input. Extract those regions first. Keep a simple static label simple. Flag recurring gaps in the public API separately from the application change.
 
-Review a composite from its parent's perspective. Could someone familiar with a button predict how to construct, configure, bind and observe a whole form? Use the same conventions at each level. For example, configure an editor with `with_id`, bind the form with `with_model` and let the parent connect to a named submission signal. Keep the child hierarchy private.
+Review a composite from its parent's perspective. Could someone familiar with a button predict how to construct, configure, bind and observe a whole form? Start with a factory, configuration such as `with_id`, typed model bindings through `with_model` and named signals for user decisions. Keep the child hierarchy private.
+
+Try removing each additional public operation. Does the parent use it to submit a request through a child, read data for another view, rearrange private children or capture a restoration callback? Check whether a model binding, a signal or an inherited component contract already serves that need. Keep operations intrinsic to the component's role, such as restoring a draft.
 
 ## Preserve semantic identity
 
@@ -39,6 +41,10 @@ Connect existing signals before intercepting raw keys. Handle each gesture at th
 
 Expose a semantic event such as `on_command(text)` or `on_character_selected(id)`. Let the page or shell translate that into an application request. Keep domain decisions with the application. If a request can fail, represent pending input separately and apply the actual outcome when it arrives.
 
+When a button, shortcut and typed command express the same intention, trace each path to their common owner. Connect each path independently to the shared operation. Keep gesture handling local and put request admission, duplicate prevention, pending state and outcome reconciliation where all paths meet. Avoid routing a command through a button or form just to reuse its request handling.
+
+Delay the response and repeat the request through a different input path. Check that only one request is outstanding and that a refusal permits retry. Also check that a synchronous response leaves the next legitimate request available.
+
 ## Connect views to their data
 
 Let each component own its presentation state, such as size and position. Its associated models own its content and other modelled state. Prefer updating models directly in new application code. Public component functions that change modelled state must be thin wrappers around the corresponding model operations. Retain these wrappers for backwards compatibility without keeping a second copy of the state.
@@ -46,6 +52,8 @@ Let each component own its presentation state, such as size and position. Its as
 Use the same model operations for user interaction and programmatic changes. For example, a scrollbar click, Page Down and an application request to scroll should all update the same `bounded_range` so the viewport and scrollbar stay in sync.
 
 When multiple views consume the same data, changes arrive independently, or intermediate pages merely forward setters, expose current state and change notifications from an application-owned presentation model. Use the project's existing mechanisms. A local model is sufficient.
+
+Trace data flowing up through child getters and notifications. If a parent or sibling needs it independently, bind each consumer to the model that owns it. A roster, action group and footer can use different projections of one publication. Hiding or removing the action group should leave the footer able to show current information. Keep presentation decisions local when only one component needs them.
 
 | State | Owner | On update |
 | --- | --- | --- |
